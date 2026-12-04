@@ -117,15 +117,15 @@
         </button>
       </div>
 
-      <button onclick="enfocarBloquesLibres()" type="button"
+      <button onclick="bloquearDiaCompletoEnBD()" type="button"
         class="bg-tarjeta hover:bg-zinc-900/90 border border-borde rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition cursor-pointer">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 text-oro flex items-center justify-center text-sm font-bold">
             🔒
           </div>
           <div>
-            <p class="text-xs font-bold text-white">Bloquear Hora / Emergencia</p>
-            <p class="text-[11px] text-zinc-400">Bloquea un tramo directo en agenda</p>
+            <p class="text-xs font-bold text-white">Bloquear Resto del Día</p>
+            <p class="text-[11px] text-zinc-400">Bloquea horarios libres (respeta reservas)</p>
           </div>
         </div>
         <span class="text-zinc-400 text-sm">›</span>
@@ -143,6 +143,10 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <input id="fecha-agenda" type="date" onchange="cargarAgendaYNotifs()"
             class="bg-oscuro border border-borde rounded-lg px-2 py-1 text-[11px] text-white" />
+          <button onclick="bloquearDiaCompletoEnBD()" type="button"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-[11px] font-semibold text-zinc-200 transition cursor-pointer">
+            Bloquear día
+          </button>
           <button onclick="procesarRecordatorios1h()" type="button"
             class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-[11px] font-semibold text-oro transition cursor-pointer">
             Avisos -1h
@@ -210,12 +214,31 @@
       cargarAgendaYNotifs();
     }
 
-    function enfocarBloquesLibres() {
-      const target = document.querySelector("[data-bloque-libre='true']") || document.getElementById("lista-agenda-completa");
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
+    async function bloquearDiaCompletoEnBD() {
+      const fecha = document.getElementById("fecha-agenda").value;
+      if (!barberoId || !fecha) return;
+
+      const res = await fetch(`${API_URL}/bloqueos/dia-completo`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          negocio_slug: SLUG,
+          barbero_id: barberoId,
+          fecha,
+          motivo: "Agenda bloqueada por hoy"
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        mostrarMensaje(
+          "msg-barbero",
+          `Se bloquearon ${data.bloqueados || 0} bloque(s) libres en la base de datos (las citas reservadas se mantienen).`,
+          true
+        );
+        await cargarAgendaYNotifs();
+      } else {
+        mostrarMensaje("msg-barbero", data.detail || "No se pudo bloquear el día.", false);
       }
-      mostrarMensaje("msg-barbero", "Pulsa 'Bloquear' en cualquier hora libre para bloquearla en la base de datos.", true);
     }
 
     async function bloquearHoraEnBD(hora) {
@@ -234,7 +257,7 @@
       });
       if (res.ok) {
         mostrarMensaje("msg-barbero", `Horario ${hora} bloqueado en agenda.`, true);
-        cargarAgendaYNotifs();
+        await cargarAgendaYNotifs();
       }
     }
 
@@ -243,7 +266,7 @@
       const res = await fetch(`${API_URL}/bloqueos/${bloqueoId}`, { method: "DELETE" });
       if (res.ok) {
         mostrarMensaje("msg-barbero", `Horario ${hora} liberado.`, true);
-        cargarAgendaYNotifs();
+        await cargarAgendaYNotifs();
       }
     }
 
@@ -422,7 +445,7 @@
           `Street Legends Barber Home Studio · ${fechaLegible.charAt(0).toUpperCase() + fechaLegible.slice(1)} · 10:00 – 21:00`;
       }
 
-      cargarAgendaYNotifs();
+      await cargarAgendaYNotifs();
     }
 
     async function cargarAgendaYNotifs() {
@@ -485,7 +508,7 @@
           fid ? `Corte completado. Puntos actuales: ${fid.puntos_actuales}/${fid.meta_corte_gratis}` : "Corte completado.",
           true
         );
-        cargarAgendaYNotifs();
+        await cargarAgendaYNotifs();
       }
     }
 
@@ -497,7 +520,7 @@
       });
       if (res.ok) {
         mostrarMensaje("msg-barbero", "Cita cancelada. Se notificó al cliente y a Randy y se liberó el bloque.", true);
-        cargarAgendaYNotifs();
+        await cargarAgendaYNotifs();
       }
     }
 
@@ -505,7 +528,7 @@
       const res = await fetch(`${API_URL}/notificaciones/procesar-1h?slug=${SLUG}`, { method: "POST" });
       const data = await res.json();
       mostrarMensaje("msg-barbero", `Recordatorios -1h procesados: ${data.recordatorios_1h_procesados}`, true);
-      cargarAgendaYNotifs();
+      await cargarAgendaYNotifs();
     }
 
     async function procesarRetencionSemanal() {
@@ -516,7 +539,7 @@
         `Avisos semanales de repaso procesados: ${data.enviados} cliente(s) notificado(s).`,
         true
       );
-      cargarAgendaYNotifs();
+      await cargarAgendaYNotifs();
     }
 
     iniciar();
