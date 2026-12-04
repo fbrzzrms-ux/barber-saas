@@ -1,5 +1,6 @@
 import os
 from datetime import datetime, date, time, timedelta
+from zoneinfo import ZoneInfo
 from typing import Optional, Literal
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,9 +32,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+ZONA_CHILE = ZoneInfo("America/Santiago")
 HORA_APERTURA = time(10, 0)
 HORA_CIERRE = time(21, 0)
 PASO_MINUTOS = 30
+
+
+def _ahora_chile() -> datetime:
+    return datetime.now(ZONA_CHILE).replace(tzinfo=None)
 
 
 class CrearCitaRequest(BaseModel):
@@ -63,7 +69,9 @@ def _obtener_negocio_por_slug(slug: str) -> dict:
 
 def _parse_dt(val: str) -> datetime:
     dt = datetime.fromisoformat(val.replace("Z", "+00:00"))
-    return dt.replace(tzinfo=None) if dt.tzinfo else dt
+    if dt.tzinfo:
+        return dt.astimezone(ZONA_CHILE).replace(tzinfo=None)
+    return dt
 
 
 def _hay_cruce(inicio_a: datetime, fin_a: datetime, inicio_b: datetime, fin_b: datetime) -> bool:
@@ -80,7 +88,7 @@ def _registrar_notificacion(
     programada_para: Optional[datetime] = None,
     estado: Literal["pendiente", "enviada"] = "pendiente"
 ) -> dict:
-    prog = (programada_para or datetime.now()).isoformat()
+    prog = (programada_para or _ahora_chile()).isoformat()
     res = (
         supabase.table("notificaciones")
         .insert({
@@ -227,7 +235,11 @@ def crear_cita(payload: CrearCitaRequest):
     barb_res = supabase.table("barberos").select("*").eq("id", payload.barbero_id).eq("negocio_id", negocio_id).execute()
     nombre_barbero = barb_res.data[0]["nombre"] if barb_res.data else "Barbero"
 
-    inicio_dt = payload.inicio.replace(tzinfo=None) if payload.inicio.tzinfo else payload.inicio
+    inicio_dt = (
+        payload.inicio.astimezone(ZONA_CHILE).replace(tzinfo=None)
+        if payload.inicio.tzinfo
+        else payload.inicio
+    )
     fin_dt = inicio_dt + timedelta(minutes=servicio["duracion_min"])
 
     if inicio_dt.time() < HORA_APERTURA or fin_dt.time() > HORA_CIERRE:
@@ -409,7 +421,7 @@ def completar_cita(cita_id: str, payload: CompletarCitaRequest = CompletarCitaRe
     meta_puntos = negocio_res.data[0]["cortes_para_premio"] if negocio_res.data else 10
     dias_fade = negocio_res.data[0]["dias_recordatorio_fade"] if negocio_res.data else 7
 
-    ahora = datetime.now()
+    ahora = _ahora_chile()
     fin_programado = _parse_dt(cita["fin"])
     nuevo_fin = ahora if ahora < fin_programado else fin_programado
 
@@ -478,7 +490,7 @@ def listar_notificaciones(slug: str = Query(...)):
 @app.post("/notificaciones/procesar-1h")
 def procesar_recordatorios_1h(slug: str = Query(...)):
     negocio = _obtener_negocio_por_slug(slug)
-    ahora = datetime.now()
+    ahora = _ahora_chile()
 
     pendientes = (
         supabase.table("notificaciones")
@@ -508,7 +520,7 @@ def listar_retencion_pendientes(slug: str = Query(...)):
     negocio = _obtener_negocio_por_slug(slug)
     dias_fade = negocio.get("dias_recordatorio_fade", 7)
     meta_puntos = negocio.get("cortes_para_premio", 10)
-    limite_fecha = datetime.now() - timedelta(days=dias_fade)
+    limite_fecha = _ahora_chile() - timedelta(days=dias_fade)
 
     clientes_res = (
         supabase.table("clientes")
