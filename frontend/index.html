@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BarberFlow AI · Street Legends Barber Home Studio</title>
+  <title>Street Legends Barber Home Studio · Reservas</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -23,39 +23,23 @@
 </head>
 <body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
   <div class="max-w-xl mx-auto px-4 py-6 space-y-5">
-    <!-- BARRA SUPERIOR BARBERFLOW AI -->
-    <div class="bg-tarjeta/90 border border-borde rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span class="w-8 h-8 rounded-xl bg-oro text-black font-black flex items-center justify-center text-sm shadow">
-          ✂
-        </span>
-        <div>
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-extrabold text-white tracking-tight">BarberFlow <span class="text-oro">AI</span></span>
-            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-oro/15 text-oro border border-oro/30">
-              Reservas
-            </span>
-          </div>
-          <p class="text-[11px] text-zinc-400">Agenda online en tiempo real</p>
+    <!-- HEADER IDENTIDAD DEL ESTUDIO -->
+    <header class="bg-tarjeta border border-borde rounded-2xl p-5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0">
+          <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
+        </div>
+        <div class="space-y-0.5">
+          <p class="text-[10px] uppercase tracking-[0.22em] text-oro font-bold">Barber Home Studio</p>
+          <h1 id="titulo-negocio" class="text-xl font-black text-white tracking-tight">Street Legends</h1>
+          <p id="subtitulo-barbero" class="text-xs text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
         </div>
       </div>
 
-      <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/60">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-        Disponible
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-oro/15 text-oro border border-oro/30 shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-oro"></span>
+        Agenda abierta
       </span>
-    </div>
-
-    <!-- HEADER IDENTIDAD DEL ESTUDIO -->
-    <header class="bg-tarjeta border border-borde rounded-2xl p-5 flex items-center gap-4">
-      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0">
-        <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
-      </div>
-      <div class="space-y-0.5">
-        <p class="text-[10px] uppercase tracking-[0.22em] text-oro font-bold">Barber Home Studio</p>
-        <h1 id="titulo-negocio" class="text-xl font-black text-white tracking-tight">Street Legends</h1>
-        <p id="subtitulo-barbero" class="text-xs text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
-      </div>
     </header>
 
     <!-- STEPPER POR ETAPAS -->
@@ -78,11 +62,12 @@
     <section class="bg-tarjeta border border-borde rounded-2xl p-5 sm:p-6 space-y-5">
       <!-- ETAPA 1: SERVICIOS -->
       <div id="etapa-1" class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold text-white">Selecciona el servicio que buscas hoy</h2>
-            <p class="text-xs text-zinc-400">Precios en CLP · Duración estimada</p>
+            <p class="text-xs text-zinc-400">Sesiones de 60 min · Precios en CLP</p>
           </div>
+          <span class="text-[11px] font-semibold text-oro">1 hora</span>
         </div>
 
         <div id="lista-servicios" class="space-y-2.5">
@@ -90,14 +75,14 @@
         </div>
 
         <button onclick="irEtapa(2)" type="button"
-          class="w-full py-3.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer">
+          class="w-full py-3.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow">
           Continuar a Fecha y Hora
         </button>
       </div>
 
       <!-- ETAPA 2: FECHA Y HORA -->
       <div id="etapa-2" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold text-white">Elige fecha y bloque horario</h2>
             <p id="sub-etapa-2" class="text-xs text-zinc-400">Disponibilidad real del sillón</p>
@@ -113,7 +98,7 @@
 
         <div>
           <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-2">Horas disponibles</label>
-          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 bg-oscuro/60 rounded-xl border border-borde"></div>
+          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2.5 bg-oscuro/60 rounded-xl border border-borde"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -185,6 +170,14 @@
     let barberoId = null;
     let servicioSeleccionado = null;
     let horaSeleccionada = null;
+
+    function iconoServicio(nombre) {
+      const n = (nombre || "").toLowerCase();
+      if (n.includes("facial") || n.includes("limpieza")) return "✨";
+      if (n.includes("barba")) return "🪒";
+      if (n.includes("ceja")) return "✂";
+      return "💈";
+    }
 
     function mostrarMensaje(idEl, texto, ok = true) {
       const el = document.getElementById(idEl);
@@ -292,15 +285,21 @@
       const cont = document.getElementById("lista-servicios");
       cont.innerHTML = "";
       data.servicios.forEach((srv, idx) => {
+        const icono = iconoServicio(srv.nombre);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "srv-btn w-full flex items-center justify-between p-4 rounded-xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
+        btn.className = "srv-btn w-full flex items-center justify-between gap-3 p-4 rounded-xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
         btn.innerHTML = `
-          <div>
-            <p class="font-bold text-sm text-white">${srv.nombre}</p>
-            <p class="text-xs text-zinc-400">${srv.duracion_min} min</p>
+          <div class="flex items-center gap-3.5">
+            <span class="w-10 h-10 rounded-xl bg-tarjeta border border-borde flex items-center justify-center text-base shrink-0">
+              ${icono}
+            </span>
+            <div>
+              <p class="font-bold text-sm text-white">${srv.nombre}</p>
+              <p class="text-xs text-zinc-400">${srv.duracion_min} min</p>
+            </div>
           </div>
-          <span class="font-black text-oro text-sm">$${Number(srv.precio_clp).toLocaleString("es-CL")}</span>
+          <span class="font-black text-oro text-sm shrink-0">$${Number(srv.precio_clp).toLocaleString("es-CL")}</span>
         `;
         btn.onclick = () => {
           servicioSeleccionado = srv;
