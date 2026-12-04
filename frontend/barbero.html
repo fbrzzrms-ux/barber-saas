@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BarberFlow AI · Panel Randy · Street Legends</title>
+  <title>Panel Randy · Street Legends Barber Home Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -11,7 +11,7 @@
       theme: {
         extend: {
           colors: {
-            oro: '#F97316',
+            oro: '#D4A038',
             oscuro: '#09090B',
             tarjeta: '#121215',
             borde: '#26262C'
@@ -22,193 +22,144 @@
   </script>
 </head>
 <body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
-  <div class="max-w-4xl mx-auto px-4 py-6 space-y-5">
-    <!-- BARRA SUPERIOR BARBERFLOW AI -->
-    <header class="bg-tarjeta border border-borde rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-oro text-black font-black flex items-center justify-center text-sm shadow">
-          ✂
+  <div class="max-w-3xl mx-auto px-4 py-6 space-y-5 relative">
+    <!-- HEADER IDENTIDAD DEL ESTUDIO -->
+    <header class="bg-tarjeta border border-borde rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0">
+          <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-tarjeta absolute -bottom-0.5 -right-0.5"></span>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="font-extrabold text-sm text-white tracking-tight">BarberFlow <span class="text-oro">AI</span></span>
-            <span class="text-[11px] px-2 py-0.5 rounded-md bg-zinc-800 text-zinc-300 border border-zinc-700 font-medium">
-              Street Legends
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="saludo-barbero" class="text-base sm:text-lg font-black text-white tracking-tight">Hola, Randy</h1>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/70">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Agenda en vivo
             </span>
           </div>
-          <p class="text-xs text-zinc-400">Panel Operativo · Vista del Barbero (Randy)</p>
+          <p id="subtitulo-negocio" class="text-xs text-zinc-400">Street Legends Barber Home Studio · 10:00 – 21:00</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-oro/15 text-oro border border-oro/40 text-xs font-bold">
-          1. PWA Barbero
+      <button onclick="toggleAlertas()" type="button" title="Alertas del barbero"
+        class="relative w-11 h-11 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde flex items-center justify-center text-base transition cursor-pointer">
+        🔔
+        <span id="badge-alertas"
+          class="hidden -top-1.5 -right-1.5 absolute min-w-5 h-5 px-1 rounded-full bg-oro text-black text-[10px] font-black flex items-center justify-center">
+          0
         </span>
-        <button id="btn-bloquear-top" onclick="cerrarSesionPin()" type="button"
-          class="hidden px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-borde text-xs font-semibold text-zinc-300 transition cursor-pointer">
-          Bloquear Panel
-        </button>
-      </div>
+      </button>
     </header>
 
-    <!-- BLOQUEO POR PIN -->
-    <section id="bloqueo-pin" class="max-w-xl mx-auto bg-tarjeta border border-borde rounded-2xl p-6 space-y-4">
-      <div class="space-y-1">
-        <p class="text-[11px] uppercase tracking-wider text-oro font-bold">Acceso Privado</p>
-        <h1 class="text-lg font-bold text-white">Hola, Randy · Ingresa tu PIN</h1>
-        <p class="text-xs text-zinc-400">Desbloquea tu agenda, métricas del día, fidelidad de 10 puntos y centro de alertas.</p>
-      </div>
-      <form onsubmit="validarPin(event)" class="flex flex-col sm:flex-row gap-2.5">
-        <input id="input-pin" type="password" inputmode="numeric" placeholder="PIN del barbero"
-          class="flex-1 bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white" />
-        <button type="submit"
-          class="px-5 py-2.5 rounded-xl bg-oro hover:bg-orange-400 text-black font-extrabold text-sm transition cursor-pointer">
-          Entrar al Panel
+    <!-- CENTRO DE ALERTAS DEL BARBERO -->
+    <section id="panel-alertas"
+      class="hidden bg-tarjeta border border-oro/40 rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-borde pb-2">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-oro">Alertas para Randy</h2>
+          <p class="text-[11px] text-zinc-400">Solo avisos dirigidos al barbero</p>
+        </div>
+        <button onclick="toggleAlertas()" type="button" class="text-xs text-zinc-400 hover:text-white cursor-pointer">
+          Cerrar
         </button>
-      </form>
-      <p id="msg-pin" class="hidden text-xs text-rose-400"></p>
+      </div>
+      <div id="lista-notificaciones" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+        <p class="text-xs text-zinc-400">Sin alertas para el barbero.</p>
+      </div>
     </section>
 
-    <!-- VISTA PRINCIPAL DEL BARBERO -->
-    <main id="vista-barbero" class="hidden max-w-2xl mx-auto space-y-4 relative">
-      <!-- TARJETA PERFIL Y CAMPANA DE ALERTAS -->
-      <section class="bg-tarjeta border border-borde rounded-2xl p-4 flex items-center justify-between gap-3">
+    <!-- 3 TARJETAS DE MÉTRICAS -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-300">Cortes Hoy</span>
+          <span class="text-xs text-oro">✂</span>
+        </div>
+        <p id="metrica-cortes-num" class="text-2xl font-black text-white">0<span class="text-sm font-semibold text-zinc-400">/0</span></p>
+        <p class="text-[11px] text-zinc-400">Completados / Agendados</p>
+      </div>
+
+      <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-300">Caja Estimada</span>
+          <span class="text-xs font-bold text-oro">$</span>
+        </div>
+        <p id="metrica-caja-total" class="text-2xl font-black text-oro">$0</p>
+        <p id="metrica-caja-cobrada" class="text-[11px] text-zinc-400">Cobrado: $0</p>
+      </div>
+
+      <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-zinc-300">Cerrados por IA</span>
+          <span class="text-xs text-oro">✦</span>
+        </div>
+        <p id="metrica-cerrados-ia" class="text-2xl font-black text-white">0</p>
+        <p class="text-[11px] text-zinc-400">Canal IA / Automáticos</p>
+      </div>
+    </section>
+
+    <!-- ESTADO DE AGENDA Y BLOQUEO RÁPIDO -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="bg-tarjeta border border-borde rounded-2xl p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="relative w-11 h-11 rounded-full bg-zinc-800 border border-borde flex items-center justify-center font-black text-sm text-white">
-            <span id="inicial-barbero">R</span>
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-tarjeta absolute bottom-0 right-0"></span>
+          <div class="w-9 h-9 rounded-xl bg-oro/15 border border-oro/40 text-oro flex items-center justify-center text-sm font-bold">
+            ⚡
           </div>
           <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 id="saludo-barbero" class="text-base font-extrabold text-white">Hola, Randy</h1>
-              <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/70">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                Sistema Activo 24/7
-              </span>
-            </div>
-            <p id="subtitulo-fecha" class="text-xs text-zinc-400">Street Legends Barber Home Studio · 10:00 – 21:00</p>
+            <p id="estado-agenda-titulo" class="text-xs font-bold text-white">Agenda Abierta Hoy</p>
+            <p id="estado-agenda-sub" class="text-[11px] text-zinc-400">Ofreciendo bloques libres</p>
           </div>
         </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="toggleAlertas()" type="button" title="Centro de Alertas"
-            class="relative w-10 h-10 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde flex items-center justify-center text-zinc-200 transition cursor-pointer">
-            🔔
-            <span id="badge-alertas"
-              class="hidden -top-1.5 -right-1.5 absolute min-w-5 h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center">
-              0
-            </span>
-          </button>
-        </div>
-      </section>
-
-      <!-- CENTRO DE ALERTAS DESPLEGABLE -->
-      <section id="panel-alertas"
-        class="hidden bg-tarjeta border border-borde rounded-2xl p-4 space-y-3 shadow-2xl">
-        <div class="flex items-center justify-between border-b border-borde pb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">Centro de Alertas</span>
-          <button onclick="toggleAlertas()" type="button" class="text-xs text-zinc-400 hover:text-white cursor-pointer">
-            Cerrar
-          </button>
-        </div>
-        <div id="lista-notificaciones" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-          <p class="text-xs text-zinc-400">Sin notificaciones aún.</p>
-        </div>
-      </section>
-
-      <!-- 3 TARJETAS DE MÉTRICAS -->
-      <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-zinc-300">Cortes Hoy</span>
-            <span class="text-xs text-oro">✂</span>
-          </div>
-          <p id="metrica-cortes-num" class="text-2xl font-black text-white">0<span class="text-sm font-semibold text-zinc-400">/0</span></p>
-          <p class="text-[11px] text-zinc-400">Completados / Agendados</p>
-        </div>
-
-        <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-zinc-300">Caja Estimada</span>
-            <span class="text-xs font-bold text-emerald-400">$</span>
-          </div>
-          <p id="metrica-caja-total" class="text-2xl font-black text-emerald-400">$0</p>
-          <p id="metrica-caja-cobrada" class="text-[11px] text-zinc-400">Cobrado: $0</p>
-        </div>
-
-        <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-zinc-300">Cerrados por IA</span>
-            <span class="text-xs text-oro">✦</span>
-          </div>
-          <p id="metrica-cerrados-ia" class="text-2xl font-black text-white">0</p>
-          <p class="text-[11px] text-zinc-400">Automáticos / Canal IA</p>
-        </div>
-      </section>
-
-      <!-- FILA DE ESTADO DE AGENDA Y ACCIÓN RÁPIDA -->
-      <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-tarjeta border border-borde rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-emerald-950/80 border border-emerald-800/70 text-emerald-400 flex items-center justify-center text-sm">
-              ⚡
-            </div>
-            <div>
-              <p id="estado-agenda-titulo" class="text-xs font-bold text-white">Agenda Abierta Hoy</p>
-              <p id="estado-agenda-sub" class="text-[11px] text-zinc-400">Ofreciendo bloques libres</p>
-            </div>
-          </div>
-          <button id="btn-toggle-agenda" onclick="toggleAgendaAbierta()" type="button" aria-pressed="true"
-            class="w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition flex items-center justify-end cursor-pointer">
-            <span id="dot-toggle-agenda" class="w-5 h-5 rounded-full bg-black transition"></span>
-          </button>
-        </div>
-
-        <button onclick="enfocarBloquesLibres()" type="button"
-          class="bg-tarjeta hover:bg-zinc-900/90 border border-borde rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition cursor-pointer">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-rose-950/80 border border-rose-800/70 text-rose-400 flex items-center justify-center text-sm">
-              ⚠
-            </div>
-            <div>
-              <p class="text-xs font-bold text-white">Bloquear Hora / Emergencia</p>
-              <p class="text-[11px] text-zinc-400">Ir a bloques libres o gestionar cita</p>
-            </div>
-          </div>
-          <span class="text-zinc-400 text-sm">›</span>
+        <button id="btn-toggle-agenda" onclick="toggleAgendaAbierta()" type="button" aria-pressed="true"
+          class="w-11 h-6 rounded-full bg-oro p-0.5 transition flex items-center justify-end cursor-pointer">
+          <span id="dot-toggle-agenda" class="w-5 h-5 rounded-full bg-black transition"></span>
         </button>
-      </section>
+      </div>
 
-      <!-- AGENDA DEL DÍA -->
-      <section class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-borde">
-          <div class="flex items-center gap-2">
-            <span class="text-oro text-sm">📅</span>
-            <h2 class="text-sm font-extrabold text-white">Agenda de Hoy</h2>
+      <button onclick="enfocarBloquesLibres()" type="button"
+        class="bg-tarjeta hover:bg-zinc-900/90 border border-borde rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition cursor-pointer">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 text-oro flex items-center justify-center text-sm font-bold">
+            🔒
           </div>
-
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span id="texto-bloques-libres" class="text-[11px] text-zinc-400 mr-1">0 bloques disponibles</span>
-            <input id="fecha-agenda" type="date" onchange="cargarAgendaYNotifs()"
-              class="bg-oscuro border border-borde rounded-lg px-2 py-1 text-[11px] text-white" />
-            <button onclick="procesarRecordatorios1h()" type="button"
-              class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-[11px] font-semibold text-oro transition cursor-pointer">
-              Avisos -1h
-            </button>
-            <button onclick="procesarRetencionSemanal()" type="button"
-              class="px-2.5 py-1 rounded-lg bg-oro/15 hover:bg-oro/25 border border-oro/40 text-[11px] font-semibold text-oro transition cursor-pointer">
-              Repaso 7d
-            </button>
+          <div>
+            <p class="text-xs font-bold text-white">Bloquear Hora / Emergencia</p>
+            <p class="text-[11px] text-zinc-400">Bloquea un tramo directo en agenda</p>
           </div>
         </div>
+        <span class="text-zinc-400 text-sm">›</span>
+      </button>
+    </section>
 
-        <div id="lista-agenda-completa" class="space-y-2">
-          <p class="text-xs text-zinc-400">Cargando agenda...</p>
+    <!-- AGENDA DEL DÍA -->
+    <section class="bg-tarjeta border border-borde rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-borde">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">Agenda del día</h2>
+          <p id="texto-bloques-libres" class="text-[11px] text-zinc-400">0 bloques disponibles</p>
         </div>
 
-        <div id="msg-barbero" class="hidden text-xs rounded-xl p-3 border"></div>
-      </section>
-    </main>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <input id="fecha-agenda" type="date" onchange="cargarAgendaYNotifs()"
+            class="bg-oscuro border border-borde rounded-lg px-2 py-1 text-[11px] text-white" />
+          <button onclick="procesarRecordatorios1h()" type="button"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-[11px] font-semibold text-oro transition cursor-pointer">
+            Avisos -1h
+          </button>
+          <button onclick="procesarRetencionSemanal()" type="button"
+            class="px-2.5 py-1 rounded-lg bg-oro/15 hover:bg-oro/25 border border-oro/40 text-[11px] font-semibold text-oro transition cursor-pointer">
+            Repaso 7d
+          </button>
+        </div>
+      </div>
+
+      <div id="lista-agenda-completa" class="space-y-2">
+        <p class="text-xs text-zinc-400">Cargando agenda...</p>
+      </div>
+
+      <div id="msg-barbero" class="hidden text-xs rounded-xl p-3 border"></div>
+    </section>
   </div>
 
   <script>
@@ -219,11 +170,10 @@
         ? "http://127.0.0.1:8000"
         : "https://barber-saas-ennq.onrender.com");
     const SLUG = "street-legends";
-    const PIN_BARBERO = "1234";
-    const STORAGE_KEY = "sl_barbero_auth_ok";
 
+    let barberoId = null;
     let agendaAbiertaHoy = true;
-    let bloquesBloqueadosManual = new Set();
+    let mapaBloqueosPorHora = new Map();
 
     function mostrarMensaje(idEl, texto, ok = true) {
       const el = document.getElementById(idEl);
@@ -247,7 +197,7 @@
 
       btn.setAttribute("aria-pressed", String(agendaAbiertaHoy));
       if (agendaAbiertaHoy) {
-        btn.className = "w-11 h-6 rounded-full bg-emerald-500 p-0.5 transition flex items-center justify-end cursor-pointer";
+        btn.className = "w-11 h-6 rounded-full bg-oro p-0.5 transition flex items-center justify-end cursor-pointer";
         dot.className = "w-5 h-5 rounded-full bg-black transition";
         titulo.textContent = "Agenda Abierta Hoy";
         sub.textContent = "Ofreciendo bloques libres";
@@ -255,7 +205,7 @@
         btn.className = "w-11 h-6 rounded-full bg-zinc-700 p-0.5 transition flex items-center justify-start cursor-pointer";
         dot.className = "w-5 h-5 rounded-full bg-zinc-300 transition";
         titulo.textContent = "Agenda Pausada Hoy";
-        sub.textContent = "Bloques ocultos para reservas";
+        sub.textContent = "Bloques ocultos en esta vista";
       }
       cargarAgendaYNotifs();
     }
@@ -265,16 +215,36 @@
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      mostrarMensaje("msg-barbero", "Usa el botón 'Bloquear' en cualquier hora disponible para marcar un espacio no disponible en esta vista.", true);
+      mostrarMensaje("msg-barbero", "Pulsa 'Bloquear' en cualquier hora libre para bloquearla en la base de datos.", true);
     }
 
-    function alternarBloqueoManual(hora) {
-      if (bloquesBloqueadosManual.has(hora)) {
-        bloquesBloqueadosManual.delete(hora);
-      } else {
-        bloquesBloqueadosManual.add(hora);
+    async function bloquearHoraEnBD(hora) {
+      const fecha = document.getElementById("fecha-agenda").value;
+      if (!barberoId || !fecha) return;
+
+      const res = await fetch(`${API_URL}/bloqueos`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          negocio_slug: SLUG,
+          barbero_id: barberoId,
+          inicio: `${fecha}T${hora}:00`,
+          motivo: "Bloqueo manual desde panel"
+        })
+      });
+      if (res.ok) {
+        mostrarMensaje("msg-barbero", `Horario ${hora} bloqueado en agenda.`, true);
+        cargarAgendaYNotifs();
       }
-      cargarAgendaYNotifs();
+    }
+
+    async function liberarBloqueoEnBD(bloqueoId, hora) {
+      if (!bloqueoId) return;
+      const res = await fetch(`${API_URL}/bloqueos/${bloqueoId}`, { method: "DELETE" });
+      if (res.ok) {
+        mostrarMensaje("msg-barbero", `Horario ${hora} liberado.`, true);
+        cargarAgendaYNotifs();
+      }
     }
 
     function actualizarMetricas(citas) {
@@ -306,9 +276,15 @@
       return slots;
     }
 
-    function renderAgendaCompleta(citas) {
+    function renderAgendaCompleta(citas, bloqueos) {
       const cont = document.getElementById("lista-agenda-completa");
       cont.innerHTML = "";
+
+      mapaBloqueosPorHora = new Map();
+      (bloqueos || []).forEach(b => {
+        const horaIni = (b.inicio || "").slice(11, 16);
+        if (horaIni) mapaBloqueosPorHora.set(horaIni, b);
+      });
 
       const citasActivas = (citas || []).filter(c => c.estado !== "cancelada");
       const citaPorHora = new Map();
@@ -322,23 +298,19 @@
 
       slots.forEach(hora => {
         const cita = citaPorHora.get(hora);
+        const bloqueo = mapaBloqueosPorHora.get(hora);
         const fila = document.createElement("div");
 
         if (cita) {
           const canalLabel = cita.canal === "instagram_ia" ? "IA Instagram" : cita.canal === "presencial" ? "Presencial" : "Web";
           const canalClase = cita.canal === "instagram_ia"
             ? "bg-purple-950/80 text-purple-300 border-purple-700/60"
-            : "bg-amber-950/70 text-amber-300 border-amber-700/60";
+            : "bg-oro/15 text-oro border-oro/40";
           const monto = `$${Number(cita.precio_cobrado_clp || 0).toLocaleString("es-CL")}`;
+          const servicioNombre = cita.servicio_nombre || "Servicio";
 
           const derecha = cita.estado === "completada"
-            ? `
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 text-xs font-bold">
-                  ✓ Cobrado
-                </span>
-              </div>
-            `
+            ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-800/70 text-xs font-bold">✓ Cobrado</span>`
             : `
               <div class="flex flex-wrap items-center gap-1.5">
                 <button onclick="completarCita('${cita.id}', false)" type="button"
@@ -367,12 +339,12 @@
                   <span class="text-sm font-bold text-white">${cita.cliente_nombre}</span>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${canalClase}">${canalLabel}</span>
                 </div>
-                <p class="text-xs text-zinc-400">Servicio agendado · <span class="text-emerald-400 font-semibold">${monto}</span></p>
+                <p class="text-xs text-zinc-400">${servicioNombre} · <span class="text-oro font-semibold">${monto}</span></p>
               </div>
             </div>
             ${derecha}
           `;
-        } else if (bloquesBloqueadosManual.has(hora)) {
+        } else if (bloqueo) {
           fila.className = "flex items-center justify-between gap-2 p-3 rounded-xl bg-amber-950/15 border border-amber-800/40";
           fila.innerHTML = `
             <div class="flex items-center gap-3">
@@ -380,12 +352,12 @@
                 ${hora}
               </span>
               <div>
-                <p class="text-xs font-bold text-amber-300">🔒 Bloqueado</p>
-                <p class="text-[11px] text-zinc-400">Bloque marcado manualmente en esta vista</p>
+                <p class="text-xs font-bold text-oro">🔒 Bloqueado</p>
+                <p class="text-[11px] text-zinc-400">${bloqueo.motivo || "Horario no disponible"}</p>
               </div>
             </div>
-            <button onclick="alternarBloqueoManual('${hora}')" type="button"
-              class="px-3 py-1 rounded-lg bg-tarjeta hover:bg-zinc-800 border border-amber-700/50 text-xs font-semibold text-amber-300 transition cursor-pointer">
+            <button onclick="liberarBloqueoEnBD('${bloqueo.id}', '${hora}')" type="button"
+              class="px-3 py-1 rounded-lg bg-tarjeta hover:bg-zinc-800 border border-oro/40 text-xs font-semibold text-oro transition cursor-pointer">
               Liberar
             </button>
           `;
@@ -402,7 +374,7 @@
               <span class="text-xs font-semibold text-zinc-500 w-14 text-center">${hora}</span>
               ${estadoTexto}
             </div>
-            <button onclick="alternarBloqueoManual('${hora}')" type="button"
+            <button onclick="bloquearHoraEnBD('${hora}')" type="button"
               class="px-3 py-1 rounded-lg bg-tarjeta hover:bg-zinc-800 border border-borde text-xs font-medium text-zinc-300 transition cursor-pointer">
               Bloquear
             </button>
@@ -415,35 +387,6 @@
       document.getElementById("texto-bloques-libres").textContent = `${libresCount} bloques disponibles`;
     }
 
-    function desbloquearVista() {
-      document.getElementById("bloqueo-pin").classList.add("hidden");
-      document.getElementById("vista-barbero").classList.remove("hidden");
-      document.getElementById("btn-bloquear-top").classList.remove("hidden");
-      cargarAgendaYNotifs();
-    }
-
-    function validarPin(event) {
-      event.preventDefault();
-      const pinIngresado = document.getElementById("input-pin").value.trim();
-      const msgPin = document.getElementById("msg-pin");
-      if (pinIngresado === PIN_BARBERO) {
-        sessionStorage.setItem(STORAGE_KEY, "1");
-        msgPin.classList.add("hidden");
-        desbloquearVista();
-      } else {
-        msgPin.textContent = "PIN incorrecto. Inténtalo de nuevo.";
-        msgPin.classList.remove("hidden");
-      }
-    }
-
-    function cerrarSesionPin() {
-      sessionStorage.removeItem(STORAGE_KEY);
-      document.getElementById("input-pin").value = "";
-      document.getElementById("vista-barbero").classList.add("hidden");
-      document.getElementById("btn-bloquear-top").classList.add("hidden");
-      document.getElementById("bloqueo-pin").classList.remove("hidden");
-    }
-
     async function iniciar() {
       const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
       document.getElementById("fecha-agenda").value = hoy;
@@ -454,42 +397,53 @@
         day: "numeric",
         month: "long"
       });
-      document.getElementById("subtitulo-fecha").textContent =
-        `${fechaLegible.charAt(0).toUpperCase() + fechaLegible.slice(1)} · 10:00 – 21:00`;
 
       try {
         const res = await fetch(`${API_URL}/negocio/${SLUG}/info`);
         const data = await res.json();
+        const nombreNegocio = data.negocio?.nombre || "Street Legends Barber Home Studio";
+
+        const palabras = nombreNegocio.trim().split(/\s+/);
+        const iniciales = palabras.length >= 2
+          ? `${palabras[0][0] || ""}${palabras[1][0] || ""}`.toUpperCase()
+          : nombreNegocio.slice(0, 2).toUpperCase();
+        document.getElementById("logo-iniciales").textContent = iniciales || "SL";
+
         if (data.barberos && data.barberos.length > 0) {
+          barberoId = data.barberos[0].id;
           const nombreBarb = data.barberos[0].nombre || "Randy";
           document.getElementById("saludo-barbero").textContent = `Hola, ${nombreBarb}`;
-          document.getElementById("inicial-barbero").textContent = nombreBarb.charAt(0).toUpperCase() || "R";
         }
+
+        document.getElementById("subtitulo-negocio").textContent =
+          `${nombreNegocio} · ${fechaLegible.charAt(0).toUpperCase() + fechaLegible.slice(1)} · 10:00 – 21:00`;
       } catch (e) {
-        // Mantiene valores por defecto si la API tarda en responder
+        document.getElementById("subtitulo-negocio").textContent =
+          `Street Legends Barber Home Studio · ${fechaLegible.charAt(0).toUpperCase() + fechaLegible.slice(1)} · 10:00 – 21:00`;
       }
 
-      if (sessionStorage.getItem(STORAGE_KEY) === "1") {
-        desbloquearVista();
-      }
+      cargarAgendaYNotifs();
     }
 
     async function cargarAgendaYNotifs() {
       const fecha = document.getElementById("fecha-agenda").value;
-      const [citasRes, notifsRes] = await Promise.all([
+      const [citasRes, bloqueosRes, notifsRes] = await Promise.all([
         fetch(`${API_URL}/citas/dia?slug=${SLUG}&fecha=${fecha}`),
-        fetch(`${API_URL}/notificaciones?slug=${SLUG}`)
+        fetch(`${API_URL}/bloqueos?slug=${SLUG}&fecha=${fecha}`),
+        fetch(`${API_URL}/notificaciones?slug=${SLUG}&rol=barbero`)
       ]);
       const citasData = await citasRes.json();
+      const bloqueosData = await bloqueosRes.json();
       const notifsData = await notifsRes.json();
 
       const citas = citasData.citas || [];
+      const bloqueos = bloqueosData.bloqueos || [];
       actualizarMetricas(citas);
-      renderAgendaCompleta(citas);
+      renderAgendaCompleta(citas, bloqueos);
 
-      const notifs = notifsData.notificaciones || [];
+      const alertasBarbero = notifsData.notificaciones || [];
       const badge = document.getElementById("badge-alertas");
-      const pendientesCount = notifs.filter(n => n.estado === "pendiente").length || notifs.length;
+      const pendientesCount = alertasBarbero.filter(n => n.estado === "pendiente").length || alertasBarbero.length;
       if (pendientesCount > 0) {
         badge.textContent = String(Math.min(pendientesCount, 99));
         badge.classList.remove("hidden");
@@ -499,15 +453,15 @@
 
       const contNotifs = document.getElementById("lista-notificaciones");
       contNotifs.innerHTML = "";
-      if (notifs.length === 0) {
-        contNotifs.innerHTML = `<p class="text-xs text-zinc-400">Sin notificaciones aún.</p>`;
+      if (alertasBarbero.length === 0) {
+        contNotifs.innerHTML = `<p class="text-xs text-zinc-400">Sin alertas para el barbero.</p>`;
       } else {
-        notifs.forEach(n => {
+        alertasBarbero.forEach(n => {
           const item = document.createElement("div");
           item.className = "p-2.5 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
           item.innerHTML = `
             <div class="flex justify-between text-oro font-semibold">
-              <span>[${n.evento}] → ${n.destinatario_rol}</span>
+              <span>[${n.evento}]</span>
               <span class="text-zinc-400">${n.estado}</span>
             </div>
             <p class="text-zinc-300">${n.mensaje}</p>
