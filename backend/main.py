@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.3.1"
+    version="0.4.0"
 )
 
 app.add_middleware(
@@ -36,6 +36,9 @@ ZONA_CHILE = ZoneInfo("America/Santiago")
 HORA_APERTURA = time(10, 0)
 HORA_CIERRE = time(21, 0)
 PASO_MINUTOS = 30
+DURACION_ESTANDAR_MIN = 60
+PRECIO_LIMPIEZA_FACIAL = 12000
+SERVICIO_LIMPIEZA_ID_VIRTUAL = "virtual-limpieza-facial"
 
 
 def _ahora_chile() -> datetime:
@@ -60,6 +63,14 @@ class CancelarCitaRequest(BaseModel):
     motivo: Optional[str] = None
 
 
+class CrearBloqueoRequest(BaseModel):
+    negocio_slug: str
+    barbero_id: str
+    inicio: datetime
+    fin: Optional[datetime] = None
+    motivo: Optional[str] = "Bloqueo desde panel"
+
+
 def _obtener_negocio_por_slug(slug: str) -> dict:
     res = supabase.table("negocios").select("*").eq("slug", slug).eq("activo", True).execute()
     if not res.data:
@@ -76,6 +87,77 @@ def _parse_dt(val: str) -> datetime:
 
 def _hay_cruce(inicio_a: datetime, fin_a: datetime, inicio_b: datetime, fin_b: datetime) -> bool:
     return inicio_a < fin_b and fin_a > inicio_b
+
+
+def _normalizar_servicios(negocio_id: str, servicios_db: list) -> list:
+    normalizados = []
+    tiene_limpieza = False
+
+    for srv in servicios_db:
+        item = dict(srv)
+        item["duracion_min"] = DURACION_ESTANDAR_MIN
+        if (item.get("nombre") or "").strip().lower() == "limpieza facial":
+            tiene_limpieza = True
+        normalizados.append(item)
+
+    if not tiene_limpieza:
+        normalizados.append({
+            "id": SERVICIO_LIMPIEZA_ID_VIRTUAL,
+            "negocio_id": negocio_id,
+            "nombre": "Limpieza facial",
+            "duracion_min": DURACION_ESTANDAR_MIN,
+            "precio_clp": PRECIO_LIMPIEZA_FACIAL,
+            "activo": True
+        })
+
+    return normalizados
+
+
+def _resolver_servicio(negocio_id: str, servicio_id: str) -> dict:
+    if servicio_id == SERVICIO_LIMPIEZA_ID_VIRTUAL:
+        existente = (
+            supabase.table("servicios")
+            .select("*")
+            .eq("negocio_id", negocio_id)
+            .ilike("nombre", "limpieza facial")
+            .execute()
+        )
+        if existente.data:
+            srv = dict(existente.data[0])
+            srv["duracion_min"] = DURACION_ESTANDAR_MIN
+            return srv
+
+        insertado = (
+            supabase.table("servicios")
+            .insert({
+                "negocio_id": negocio_id,
+                "nombre": "Limpieza facial",
+                "duracion_min": DURACION_ESTANDAR_MIN,
+                "precio_clp": PRECIO_LIMPIEZA_FACIAL,
+                "activo": True
+            })
+            .execute()
+        )
+        if insertado.data:
+            srv = dict(insertado.data[0])
+            srv["duracion_min"] = DURACION_ESTANDAR_MIN
+            return srv
+
+        return {
+            "id": None,
+            "negocio_id": negocio_id,
+            "nombre": "Limpieza facial",
+            "duracion_min": DURACION_ESTANDAR_MIN,
+            "precio_clp": PRECIO_LIMPIEZA_FACIAL,
+            "activo": True
+        }
+
+    srv_res = supabase.table("servicios").select("*").eq("id", servicio_id).eq("negocio_id", negocio_id).execute()
+    if not srv_res.data:
+        raise HTTPException(status_code=404, detail="Servicio no encontrado")
+    srv = dict(srv_res.data[0])
+    srv["duracion_min"] = DURACION_ESTANDAR_MIN
+    return srv
 
 
 def _registrar_notificacion(
@@ -130,7 +212,8 @@ def obtener_info_negocio(slug: str):
     negocio_id = negocio["id"]
 
     barberos = supabase.table("barberos").select("*").eq("negocio_id", negocio_id).eq("activo", True).execute().data
-    servicios = supabase.table("servicios").select("*").eq("negocio_id", negocio_id).eq("activo", True).execute().data
+    servicios_raw = supabase.table("servicios").select("*").eq("negocio_id", negocio_id).eq("activo", True).execute().data
+    servicios = _normalizar_servicios(negocio_id, servicios_raw)
 
     return {
         "negocio": negocio,
@@ -149,10 +232,8 @@ def obtener_disponibilidad(
     negocio = _obtener_negocio_por_slug(slug)
     negocio_id = negocio["id"]
 
-    srv_res = supabase.table("servicios").select("*").eq("id", servicio_id).eq("negocio_id", negocio_id).execute()
-    if not srv_res.data:
-        raise HTTPException(status_code=404, detail="Servicio no encontrado")
-    duracion_min = srv_res.data[0]["duracion_min"]
+    servicio = _resolver_servicio(negocio_id, servicio_id)
+    duracion_min = servicio["duracion_min"]
 
     inicio_dia = datetime.combine(fecha, HORA_APERTURA)
     fin_dia = datetime.combine(fecha, HORA_CIERRE)
@@ -170,7 +251,7 @@ def obtener_disponibilidad(
 
     bloqueos_res = (
         supabase.table("bloqueos_horario")
-        .select("inicio, fin, motivo")
+        .select("id, inicio, fin, motivo")
         .eq("negocio_id", negocio_id)
         .eq("barbero_id", barbero_id)
         .gte("fin", inicio_dia.isoformat())
@@ -194,7 +275,7 @@ def obtener_disponibilidad(
     return {
         "negocio": negocio["nombre"],
         "fecha": fecha.isoformat(),
-        "servicio": srv_res.data[0]["nombre"],
+        "servicio": servicio["nombre"],
         "duracion_min": duracion_min,
         "horarios_disponibles": slots_disponibles
     }
@@ -219,7 +300,75 @@ def listar_citas_dia(
         .execute()
         .data
     )
-    return {"fecha": fecha.isoformat(), "citas": citas}
+
+    servicios_db = supabase.table("servicios").select("id, nombre").eq("negocio_id", negocio["id"]).execute().data
+    mapa_servicios = {s["id"]: s["nombre"] for s in servicios_db}
+
+    citas_enriquecidas = []
+    for c in citas:
+        item = dict(c)
+        item["servicio_nombre"] = mapa_servicios.get(c.get("servicio_id"), "Servicio")
+        citas_enriquecidas.append(item)
+
+    return {"fecha": fecha.isoformat(), "citas": citas_enriquecidas}
+
+
+@app.get("/bloqueos")
+def listar_bloqueos_dia(
+    slug: str = Query(...),
+    fecha: date = Query(..., description="Formato YYYY-MM-DD")
+):
+    negocio = _obtener_negocio_por_slug(slug)
+    inicio_dia = datetime.combine(fecha, time(0, 0)).isoformat()
+    fin_dia = datetime.combine(fecha, time(23, 59, 59)).isoformat()
+
+    bloqueos = (
+        supabase.table("bloqueos_horario")
+        .select("*")
+        .eq("negocio_id", negocio["id"])
+        .gte("fin", inicio_dia)
+        .lte("inicio", fin_dia)
+        .order("inicio", desc=False)
+        .execute()
+        .data
+    )
+    return {"fecha": fecha.isoformat(), "bloqueos": bloqueos}
+
+
+@app.post("/bloqueos")
+def crear_bloqueo(payload: CrearBloqueoRequest):
+    negocio = _obtener_negocio_por_slug(payload.negocio_slug)
+    negocio_id = negocio["id"]
+
+    inicio_dt = (
+        payload.inicio.astimezone(ZONA_CHILE).replace(tzinfo=None)
+        if payload.inicio.tzinfo
+        else payload.inicio
+    )
+    fin_dt = (
+        (payload.fin.astimezone(ZONA_CHILE).replace(tzinfo=None) if payload.fin.tzinfo else payload.fin)
+        if payload.fin
+        else inicio_dt + timedelta(minutes=DURACION_ESTANDAR_MIN)
+    )
+
+    res = (
+        supabase.table("bloqueos_horario")
+        .insert({
+            "negocio_id": negocio_id,
+            "barbero_id": payload.barbero_id,
+            "inicio": inicio_dt.isoformat(),
+            "fin": fin_dt.isoformat(),
+            "motivo": payload.motivo or "Bloqueo desde panel"
+        })
+        .execute()
+    )
+    return {"mensaje": "Bloqueo creado", "bloqueo": res.data[0]}
+
+
+@app.delete("/bloqueos/{bloqueo_id}")
+def eliminar_bloqueo(bloqueo_id: str):
+    res = supabase.table("bloqueos_horario").delete().eq("id", bloqueo_id).execute()
+    return {"mensaje": "Bloqueo eliminado", "bloqueo_id": bloqueo_id, "eliminados": len(res.data or [])}
 
 
 @app.post("/citas")
@@ -227,10 +376,7 @@ def crear_cita(payload: CrearCitaRequest):
     negocio = _obtener_negocio_por_slug(payload.negocio_slug)
     negocio_id = negocio["id"]
 
-    srv_res = supabase.table("servicios").select("*").eq("id", payload.servicio_id).eq("negocio_id", negocio_id).execute()
-    if not srv_res.data:
-        raise HTTPException(status_code=404, detail="Servicio no encontrado")
-    servicio = srv_res.data[0]
+    servicio = _resolver_servicio(negocio_id, payload.servicio_id)
 
     barb_res = supabase.table("barberos").select("*").eq("id", payload.barbero_id).eq("negocio_id", negocio_id).execute()
     nombre_barbero = barb_res.data[0]["nombre"] if barb_res.data else "Barbero"
@@ -256,6 +402,17 @@ def crear_cita(payload: CrearCitaRequest):
     for c in citas_existentes.data:
         if _hay_cruce(inicio_dt, fin_dt, _parse_dt(c["inicio"]), _parse_dt(c["fin"])):
             raise HTTPException(status_code=409, detail="Ese bloque horario ya está ocupado")
+
+    bloqueos_existentes = (
+        supabase.table("bloqueos_horario")
+        .select("inicio, fin")
+        .eq("negocio_id", negocio_id)
+        .eq("barbero_id", payload.barbero_id)
+        .execute()
+    )
+    for b in bloqueos_existentes.data:
+        if _hay_cruce(inicio_dt, fin_dt, _parse_dt(b["inicio"]), _parse_dt(b["fin"])):
+            raise HTTPException(status_code=409, detail="Ese bloque horario está bloqueado por el barbero")
 
     cliente_id = None
     es_corte_gratis = False
@@ -297,7 +454,7 @@ def crear_cita(payload: CrearCitaRequest):
         .insert({
             "negocio_id": negocio_id,
             "barbero_id": payload.barbero_id,
-            "servicio_id": payload.servicio_id,
+            "servicio_id": servicio.get("id"),
             "cliente_id": cliente_id,
             "cliente_nombre": payload.cliente_nombre,
             "cliente_contacto": payload.cliente_contacto,
@@ -473,12 +630,21 @@ def completar_cita(cita_id: str, payload: CompletarCitaRequest = CompletarCitaRe
 
 
 @app.get("/notificaciones")
-def listar_notificaciones(slug: str = Query(...)):
+def listar_notificaciones(
+    slug: str = Query(...),
+    rol: Optional[Literal["barbero", "cliente"]] = Query(default=None)
+):
     negocio = _obtener_negocio_por_slug(slug)
-    notifs = (
+    query = (
         supabase.table("notificaciones")
         .select("*")
         .eq("negocio_id", negocio["id"])
+    )
+    if rol:
+        query = query.eq("destinatario_rol", rol)
+
+    notifs = (
+        query
         .order("creado_en", desc=True)
         .limit(30)
         .execute()
