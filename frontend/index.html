@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Street Legends Barber Home Studio · Reservas</title>
+  <title>BarberFlow AI · Street Legends Barber Home Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -12,57 +12,111 @@
         extend: {
           colors: {
             oro: '#D4A038',
-            oscuro: '#0E0E10',
-            tarjeta: '#17171B',
-            borde: '#2A2A32'
+            oscuro: '#09090B',
+            tarjeta: '#121215',
+            borde: '#26262C'
           }
         }
       }
     }
   </script>
 </head>
-<body class="bg-oscuro text-zinc-100 min-h-screen antialiased">
-  <div class="max-w-2xl mx-auto px-4 py-8 space-y-6">
-    <header class="bg-tarjeta border border-borde rounded-2xl p-6 text-center space-y-2">
-      <p class="text-xs uppercase tracking-[0.25em] text-oro font-semibold">Barber Home Studio</p>
-      <h1 id="titulo-negocio" class="text-2xl font-black text-white">Street Legends</h1>
-      <p id="subtitulo-barbero" class="text-sm text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
+<body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
+  <div class="max-w-xl mx-auto px-4 py-6 space-y-5">
+    <!-- BARRA SUPERIOR BARBERFLOW AI -->
+    <div class="bg-tarjeta/90 border border-borde rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-xl bg-oro text-black font-black flex items-center justify-center text-sm shadow">
+          ✂
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold text-white tracking-tight">BarberFlow <span class="text-oro">AI</span></span>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-oro/15 text-oro border border-oro/30">
+              Reservas
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-400">Agenda online en tiempo real</p>
+        </div>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-800/60">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        Disponible
+      </span>
+    </div>
+
+    <!-- HEADER IDENTIDAD DEL ESTUDIO -->
+    <header class="bg-tarjeta border border-borde rounded-2xl p-5 flex items-center gap-4">
+      <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0">
+        <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
+      </div>
+      <div class="space-y-0.5">
+        <p class="text-[10px] uppercase tracking-[0.22em] text-oro font-bold">Barber Home Studio</p>
+        <h1 id="titulo-negocio" class="text-xl font-black text-white tracking-tight">Street Legends</h1>
+        <p id="subtitulo-barbero" class="text-xs text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
+      </div>
     </header>
 
-    <!-- VISTA CLIENTE -->
-    <section id="vista-cliente" class="bg-tarjeta border border-borde rounded-2xl p-6 space-y-5">
-      <div>
-        <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-2">1. Servicio</label>
+    <!-- INDICADOR DE PASOS -->
+    <div class="grid grid-cols-3 gap-2 bg-tarjeta border border-borde rounded-2xl p-2 text-center text-xs font-bold">
+      <div id="paso-1" class="py-2 rounded-xl bg-oro text-black transition">1. Servicio</div>
+      <div id="paso-2" class="py-2 rounded-xl bg-oscuro text-zinc-400 border border-borde transition">2. Fecha y Hora</div>
+      <div id="paso-3" class="py-2 rounded-xl bg-oscuro text-zinc-400 border border-borde transition">3. Confirmar</div>
+    </div>
+
+    <!-- FLUJO DE RESERVA CLIENTE -->
+    <section id="vista-cliente" class="bg-tarjeta border border-borde rounded-2xl p-5 sm:p-6 space-y-5">
+      <!-- 1. SERVICIO -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold">1. Selecciona tu servicio</label>
+          <span class="text-[11px] text-zinc-500">Precios CLP</span>
+        </div>
         <div id="lista-servicios" class="space-y-2"></div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="fecha-cita" class="block text-xs uppercase tracking-wider text-zinc-400 mb-2">2. Fecha</label>
-          <input id="fecha-cita" type="date" onchange="cargarDisponibilidad()"
-            class="w-full bg-oscuro border border-borde rounded-xl px-3.5 py-2.5 text-sm text-white" />
-        </div>
-        <div>
-          <label class="block text-xs uppercase tracking-wider text-zinc-400 mb-2">3. Hora disponible</label>
-          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1"></div>
-        </div>
-      </div>
-
+      <!-- 2. FECHA Y HORA -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-borde">
         <div>
-          <label for="cliente-nombre" class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Tu nombre</label>
-          <input id="cliente-nombre" type="text" placeholder="Ej. Matías Rojas"
-            class="w-full bg-oscuro border border-borde rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <label for="fecha-cita" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-2">2. Fecha</label>
+          <input id="fecha-cita" type="date" onchange="cargarDisponibilidad()"
+            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
         </div>
         <div>
-          <label for="cliente-contacto" class="block text-xs uppercase tracking-wider text-zinc-400 mb-1.5">Teléfono / WhatsApp</label>
-          <input id="cliente-contacto" type="text" placeholder="+569..."
-            class="w-full bg-oscuro border border-borde rounded-xl px-3.5 py-2.5 text-sm text-white" />
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold">3. Hora disponible</label>
+            <span id="contador-horas" class="text-[11px] text-zinc-500"></span>
+          </div>
+          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1 bg-oscuro/50 rounded-xl border border-borde/70"></div>
         </div>
       </div>
 
-      <button onclick="agendarCita()"
-        class="w-full py-3.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer">
+      <!-- 3. DATOS DEL CLIENTE -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-borde">
+        <div>
+          <label for="cliente-nombre" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Tu nombre</label>
+          <input id="cliente-nombre" type="text" placeholder="Ej. Matías Rojas" oninput="actualizarPasos()"
+            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+        </div>
+        <div>
+          <label for="cliente-contacto" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Teléfono / WhatsApp</label>
+          <input id="cliente-contacto" type="text" placeholder="+569..." oninput="actualizarPasos()"
+            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+        </div>
+      </div>
+
+      <!-- RESUMEN RÁPIDO -->
+      <div id="resumen-reserva" class="bg-oscuro/80 border border-borde rounded-xl px-4 py-3 flex items-center justify-between gap-2 text-xs">
+        <div class="space-y-0.5">
+          <p id="resumen-servicio" class="font-bold text-white">Selecciona un servicio</p>
+          <p id="resumen-horario" class="text-zinc-400">Elige fecha y hora</p>
+        </div>
+        <span id="resumen-precio" class="text-sm font-black text-oro">$0</span>
+      </div>
+
+      <button id="btn-confirmar" onclick="agendarCita()" type="button"
+        class="w-full py-3.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow">
         Confirmar Reserva
       </button>
 
@@ -87,20 +141,77 @@
       const el = document.getElementById(idEl);
       el.classList.remove("hidden");
       el.className = ok
-        ? "text-sm rounded-xl p-3.5 border bg-emerald-950/50 border-emerald-700 text-emerald-200 whitespace-pre-line"
-        : "text-sm rounded-xl p-3.5 border bg-rose-950/50 border-rose-700 text-rose-200 whitespace-pre-line";
+        ? "text-sm rounded-xl p-3.5 border bg-emerald-950/60 border-emerald-700 text-emerald-200 whitespace-pre-line"
+        : "text-sm rounded-xl p-3.5 border bg-rose-950/60 border-rose-700 text-rose-200 whitespace-pre-line";
       el.textContent = texto;
     }
 
+    function actualizarResumen() {
+      const fecha = document.getElementById("fecha-cita").value;
+      const srvEl = document.getElementById("resumen-servicio");
+      const horEl = document.getElementById("resumen-horario");
+      const prcEl = document.getElementById("resumen-precio");
+
+      if (servicioSeleccionado) {
+        srvEl.textContent = `${servicioSeleccionado.nombre} (${servicioSeleccionado.duracion_min} min)`;
+        prcEl.textContent = `$${Number(servicioSeleccionado.precio_clp).toLocaleString("es-CL")}`;
+      } else {
+        srvEl.textContent = "Selecciona un servicio";
+        prcEl.textContent = "$0";
+      }
+
+      if (fecha && horaSeleccionada) {
+        horEl.textContent = `${fecha} a las ${horaSeleccionada}`;
+      } else if (fecha) {
+        horEl.textContent = `${fecha} · Elige una hora`;
+      } else {
+        horEl.textContent = "Elige fecha y hora";
+      }
+    }
+
+    function actualizarPasos() {
+      const nombre = document.getElementById("cliente-nombre").value.trim();
+      const p1 = document.getElementById("paso-1");
+      const p2 = document.getElementById("paso-2");
+      const p3 = document.getElementById("paso-3");
+
+      const activoClase = "py-2 rounded-xl bg-oro text-black transition";
+      const listoClase = "py-2 rounded-xl bg-oro/15 text-oro border border-oro/40 transition";
+      const pendienteClase = "py-2 rounded-xl bg-oscuro text-zinc-400 border border-borde transition";
+
+      if (nombre && servicioSeleccionado && horaSeleccionada) {
+        p1.className = listoClase;
+        p2.className = listoClase;
+        p3.className = activoClase;
+      } else if (servicioSeleccionado && horaSeleccionada) {
+        p1.className = listoClase;
+        p2.className = activoClase;
+        p3.className = pendienteClase;
+      } else {
+        p1.className = activoClase;
+        p2.className = pendienteClase;
+        p3.className = pendienteClase;
+      }
+      actualizarResumen();
+    }
+
     async function iniciar() {
-      const hoy = new Date().toISOString().split("T")[0];
-      document.getElementById("fecha-cita").value = hoy;
+      const hoyChile = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
+      document.getElementById("fecha-cita").value = hoyChile;
 
       const res = await fetch(`${API_URL}/negocio/${SLUG}/info`);
       const data = await res.json();
 
-      document.getElementById("titulo-negocio").textContent = data.negocio.nombre;
-      if (data.barberos.length > 0) {
+      const nombreNegocio = data.negocio.nombre || "Street Legends";
+      document.getElementById("titulo-negocio").textContent = nombreNegocio;
+
+      const palabras = nombreNegocio.trim().split(/\s+/);
+      const iniciales = palabras.length >= 2
+        ? `${palabras[0][0] || ""}${palabras[1][0] || ""}`.toUpperCase()
+        : nombreNegocio.slice(0, 2).toUpperCase();
+      document.getElementById("logo-iniciales").textContent = iniciales || "SL";
+
+      if (data.barberos && data.barberos.length > 0) {
         barberoId = data.barberos[0].id;
         document.getElementById("subtitulo-barbero").textContent = `Barbero: ${data.barberos[0].nombre} · 10:00 – 21:00`;
       }
@@ -110,19 +221,20 @@
       data.servicios.forEach((srv, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "srv-btn w-full flex items-center justify-between p-3.5 rounded-xl border border-borde bg-oscuro text-left transition cursor-pointer";
+        btn.className = "srv-btn w-full flex items-center justify-between p-3.5 rounded-xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
         btn.innerHTML = `
           <div>
-            <p class="font-semibold text-sm text-white">${srv.nombre}</p>
+            <p class="font-bold text-sm text-white">${srv.nombre}</p>
             <p class="text-xs text-zinc-400">${srv.duracion_min} min</p>
           </div>
-          <span class="font-bold text-oro text-sm">$${Number(srv.precio_clp).toLocaleString("es-CL")}</span>
+          <span class="font-black text-oro text-sm">$${Number(srv.precio_clp).toLocaleString("es-CL")}</span>
         `;
         btn.onclick = () => {
           servicioSeleccionado = srv;
           horaSeleccionada = null;
           document.querySelectorAll(".srv-btn").forEach(b => b.classList.remove("border-oro", "bg-oro/10"));
           btn.classList.add("border-oro", "bg-oro/10");
+          actualizarPasos();
           cargarDisponibilidad();
         };
         cont.appendChild(btn);
@@ -133,22 +245,32 @@
     async function cargarDisponibilidad() {
       const fecha = document.getElementById("fecha-cita").value;
       const contHoras = document.getElementById("lista-horas");
+      const contador = document.getElementById("contador-horas");
       horaSeleccionada = null;
+      actualizarPasos();
       if (!barberoId || !servicioSeleccionado || !fecha) return;
 
       const res = await fetch(`${API_URL}/disponibilidad?slug=${SLUG}&barbero_id=${barberoId}&servicio_id=${servicioSeleccionado.id}&fecha=${fecha}`);
       const data = await res.json();
+      const horas = data.horarios_disponibles || [];
       contHoras.innerHTML = "";
+      contador.textContent = horas.length ? `${horas.length} libres` : "Sin horas";
 
-      (data.horarios_disponibles || []).forEach(hora => {
+      if (horas.length === 0) {
+        contHoras.innerHTML = `<span class="text-xs text-zinc-500 p-2">No hay horarios disponibles para esta fecha.</span>`;
+        return;
+      }
+
+      horas.forEach(hora => {
         const hBtn = document.createElement("button");
         hBtn.type = "button";
         hBtn.textContent = hora;
-        hBtn.className = "hora-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-borde bg-oscuro hover:border-oro transition cursor-pointer";
+        hBtn.className = "hora-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-borde bg-oscuro hover:border-oro transition cursor-pointer";
         hBtn.onclick = () => {
           horaSeleccionada = hora;
           document.querySelectorAll(".hora-btn").forEach(x => x.classList.remove("bg-oro", "text-black", "border-oro"));
           hBtn.classList.add("bg-oro", "text-black", "border-oro");
+          actualizarPasos();
         };
         contHoras.appendChild(hBtn);
       });
@@ -160,7 +282,7 @@
       const fecha = document.getElementById("fecha-cita").value;
 
       if (!servicioSeleccionado || !horaSeleccionada || !nombre) {
-        mostrarMensaje("msg-cliente", "Completa servicio, hora y nombre.", false);
+        mostrarMensaje("msg-cliente", "Completa servicio, hora y tu nombre para confirmar.", false);
         return;
       }
 
