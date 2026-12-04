@@ -48,7 +48,7 @@
 
     <!-- HEADER IDENTIDAD DEL ESTUDIO -->
     <header class="bg-tarjeta border border-borde rounded-2xl p-5 flex items-center gap-4">
-      <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0">
         <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
       </div>
       <div class="space-y-0.5">
@@ -58,67 +58,115 @@
       </div>
     </header>
 
-    <!-- INDICADOR DE PASOS -->
+    <!-- STEPPER POR ETAPAS -->
     <div class="grid grid-cols-3 gap-2 bg-tarjeta border border-borde rounded-2xl p-2 text-center text-xs font-bold">
-      <div id="paso-1" class="py-2 rounded-xl bg-oro text-black transition">1. Servicio</div>
-      <div id="paso-2" class="py-2 rounded-xl bg-oscuro text-zinc-400 border border-borde transition">2. Fecha y Hora</div>
-      <div id="paso-3" class="py-2 rounded-xl bg-oscuro text-zinc-400 border border-borde transition">3. Confirmar</div>
+      <button id="step-btn-1" onclick="irEtapa(1)" type="button"
+        class="py-2.5 rounded-xl bg-oro text-black transition cursor-pointer">
+        1. Servicios
+      </button>
+      <button id="step-btn-2" onclick="irEtapa(2)" type="button"
+        class="py-2.5 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer">
+        2. Fecha y Hora
+      </button>
+      <button id="step-btn-3" onclick="irEtapa(3)" type="button"
+        class="py-2.5 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer">
+        3. Confirmar
+      </button>
     </div>
 
-    <!-- FLUJO DE RESERVA CLIENTE -->
-    <section id="vista-cliente" class="bg-tarjeta border border-borde rounded-2xl p-5 sm:p-6 space-y-5">
-      <!-- 1. SERVICIO -->
-      <div class="space-y-2">
+    <!-- CONTENEDOR POR ETAPAS -->
+    <section class="bg-tarjeta border border-borde rounded-2xl p-5 sm:p-6 space-y-5">
+      <!-- ETAPA 1: SERVICIOS -->
+      <div id="etapa-1" class="space-y-4">
         <div class="flex items-center justify-between">
-          <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold">1. Selecciona tu servicio</label>
-          <span class="text-[11px] text-zinc-500">Precios CLP</span>
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Selecciona el servicio que buscas hoy</h2>
+            <p class="text-xs text-zinc-400">Precios en CLP · Duración estimada</p>
+          </div>
         </div>
-        <div id="lista-servicios" class="space-y-2"></div>
+
+        <div id="lista-servicios" class="space-y-2.5">
+          <p class="text-xs text-zinc-400">Cargando servicios...</p>
+        </div>
+
+        <button onclick="irEtapa(2)" type="button"
+          class="w-full py-3.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer">
+          Continuar a Fecha y Hora
+        </button>
       </div>
 
-      <!-- 2. FECHA Y HORA -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-borde">
+      <!-- ETAPA 2: FECHA Y HORA -->
+      <div id="etapa-2" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Elige fecha y bloque horario</h2>
+            <p id="sub-etapa-2" class="text-xs text-zinc-400">Disponibilidad real del sillón</p>
+          </div>
+          <span id="contador-horas" class="text-xs font-semibold text-oro"></span>
+        </div>
+
         <div>
-          <label for="fecha-cita" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-2">2. Fecha</label>
+          <label for="fecha-cita" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Fecha</label>
           <input id="fecha-cita" type="date" onchange="cargarDisponibilidad()"
             class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
         </div>
+
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold">3. Hora disponible</label>
-            <span id="contador-horas" class="text-[11px] text-zinc-500"></span>
+          <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-2">Horas disponibles</label>
+          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2 bg-oscuro/60 rounded-xl border border-borde"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="irEtapa(1)" type="button"
+            class="py-3 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde text-zinc-200 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+            Atrás
+          </button>
+          <button onclick="irEtapa(3)" type="button"
+            class="py-3 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+            Continuar
+          </button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: DATOS Y CONFIRMACIÓN -->
+      <div id="etapa-3" class="hidden space-y-4">
+        <div>
+          <h2 class="text-sm font-extrabold text-white">Completa tus datos y confirma</h2>
+          <p class="text-xs text-zinc-400">Recibirás tu confirmación y recordatorio 1 hora antes</p>
+        </div>
+
+        <div class="bg-oscuro/90 border border-borde rounded-xl p-4 flex items-center justify-between gap-3">
+          <div class="space-y-0.5">
+            <p id="resumen-servicio" class="text-sm font-bold text-white">Sin servicio seleccionado</p>
+            <p id="resumen-horario" class="text-xs text-zinc-400">Sin fecha u hora seleccionada</p>
           </div>
-          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1 bg-oscuro/50 rounded-xl border border-borde/70"></div>
+          <span id="resumen-precio" class="text-base font-black text-oro">$0</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label for="cliente-nombre" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Tu nombre</label>
+            <input id="cliente-nombre" type="text" placeholder="Ej. Matías Rojas"
+              class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+          </div>
+          <div>
+            <label for="cliente-contacto" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Teléfono / WhatsApp</label>
+            <input id="cliente-contacto" type="text" placeholder="+569..."
+              class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+          <button onclick="irEtapa(2)" type="button"
+            class="py-3.5 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde text-zinc-200 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+            Atrás
+          </button>
+          <button onclick="agendarCita()" type="button"
+            class="sm:col-span-2 py-3.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow">
+            Confirmar Reserva
+          </button>
         </div>
       </div>
-
-      <!-- 3. DATOS DEL CLIENTE -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-borde">
-        <div>
-          <label for="cliente-nombre" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Tu nombre</label>
-          <input id="cliente-nombre" type="text" placeholder="Ej. Matías Rojas" oninput="actualizarPasos()"
-            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
-        </div>
-        <div>
-          <label for="cliente-contacto" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Teléfono / WhatsApp</label>
-          <input id="cliente-contacto" type="text" placeholder="+569..." oninput="actualizarPasos()"
-            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
-        </div>
-      </div>
-
-      <!-- RESUMEN RÁPIDO -->
-      <div id="resumen-reserva" class="bg-oscuro/80 border border-borde rounded-xl px-4 py-3 flex items-center justify-between gap-2 text-xs">
-        <div class="space-y-0.5">
-          <p id="resumen-servicio" class="font-bold text-white">Selecciona un servicio</p>
-          <p id="resumen-horario" class="text-zinc-400">Elige fecha y hora</p>
-        </div>
-        <span id="resumen-precio" class="text-sm font-black text-oro">$0</span>
-      </div>
-
-      <button id="btn-confirmar" onclick="agendarCita()" type="button"
-        class="w-full py-3.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow">
-        Confirmar Reserva
-      </button>
 
       <div id="msg-cliente" class="hidden text-sm rounded-xl p-3.5 border"></div>
     </section>
@@ -133,6 +181,7 @@
         : "https://barber-saas-ennq.onrender.com");
     const SLUG = "street-legends";
 
+    let etapaActual = 1;
     let barberoId = null;
     let servicioSeleccionado = null;
     let horaSeleccionada = null;
@@ -146,6 +195,10 @@
       el.textContent = texto;
     }
 
+    function ocultarMensaje() {
+      document.getElementById("msg-cliente").classList.add("hidden");
+    }
+
     function actualizarResumen() {
       const fecha = document.getElementById("fecha-cita").value;
       const srvEl = document.getElementById("resumen-servicio");
@@ -156,43 +209,63 @@
         srvEl.textContent = `${servicioSeleccionado.nombre} (${servicioSeleccionado.duracion_min} min)`;
         prcEl.textContent = `$${Number(servicioSeleccionado.precio_clp).toLocaleString("es-CL")}`;
       } else {
-        srvEl.textContent = "Selecciona un servicio";
+        srvEl.textContent = "Sin servicio seleccionado";
         prcEl.textContent = "$0";
       }
 
       if (fecha && horaSeleccionada) {
         horEl.textContent = `${fecha} a las ${horaSeleccionada}`;
       } else if (fecha) {
-        horEl.textContent = `${fecha} · Elige una hora`;
+        horEl.textContent = `${fecha} · Sin hora seleccionada`;
       } else {
-        horEl.textContent = "Elige fecha y hora";
+        horEl.textContent = "Sin fecha u hora seleccionada";
       }
     }
 
-    function actualizarPasos() {
-      const nombre = document.getElementById("cliente-nombre").value.trim();
-      const p1 = document.getElementById("paso-1");
-      const p2 = document.getElementById("paso-2");
-      const p3 = document.getElementById("paso-3");
+    function irEtapa(num) {
+      ocultarMensaje();
 
-      const activoClase = "py-2 rounded-xl bg-oro text-black transition";
-      const listoClase = "py-2 rounded-xl bg-oro/15 text-oro border border-oro/40 transition";
-      const pendienteClase = "py-2 rounded-xl bg-oscuro text-zinc-400 border border-borde transition";
-
-      if (nombre && servicioSeleccionado && horaSeleccionada) {
-        p1.className = listoClase;
-        p2.className = listoClase;
-        p3.className = activoClase;
-      } else if (servicioSeleccionado && horaSeleccionada) {
-        p1.className = listoClase;
-        p2.className = activoClase;
-        p3.className = pendienteClase;
-      } else {
-        p1.className = activoClase;
-        p2.className = pendienteClase;
-        p3.className = pendienteClase;
+      if (num === 2 && !servicioSeleccionado) {
+        mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", false);
+        return;
       }
-      actualizarResumen();
+      if (num === 3) {
+        if (!servicioSeleccionado) {
+          mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", false);
+          return;
+        }
+        if (!horaSeleccionada) {
+          mostrarMensaje("msg-cliente", "Selecciona una hora disponible antes de confirmar.", false);
+          etapaActual = 2;
+          num = 2;
+        }
+      }
+
+      etapaActual = num;
+      document.getElementById("etapa-1").classList.toggle("hidden", etapaActual !== 1);
+      document.getElementById("etapa-2").classList.toggle("hidden", etapaActual !== 2);
+      document.getElementById("etapa-3").classList.toggle("hidden", etapaActual !== 3);
+
+      const activa = "py-2.5 rounded-xl bg-oro text-black transition cursor-pointer";
+      const completada = "py-2.5 rounded-xl bg-oro/15 text-oro border border-oro/40 transition cursor-pointer";
+      const inactiva = "py-2.5 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer";
+
+      document.getElementById("step-btn-1").className =
+        etapaActual === 1 ? activa : servicioSeleccionado ? completada : inactiva;
+      document.getElementById("step-btn-2").className =
+        etapaActual === 2 ? activa : horaSeleccionada ? completada : inactiva;
+      document.getElementById("step-btn-3").className =
+        etapaActual === 3 ? activa : inactiva;
+
+      if (etapaActual === 2) {
+        document.getElementById("sub-etapa-2").textContent = servicioSeleccionado
+          ? `${servicioSeleccionado.nombre} · ${servicioSeleccionado.duracion_min} min`
+          : "Disponibilidad real del sillón";
+        cargarDisponibilidad();
+      }
+      if (etapaActual === 3) {
+        actualizarResumen();
+      }
     }
 
     async function iniciar() {
@@ -221,7 +294,7 @@
       data.servicios.forEach((srv, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "srv-btn w-full flex items-center justify-between p-3.5 rounded-xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
+        btn.className = "srv-btn w-full flex items-center justify-between p-4 rounded-xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
         btn.innerHTML = `
           <div>
             <p class="font-bold text-sm text-white">${srv.nombre}</p>
@@ -234,8 +307,7 @@
           horaSeleccionada = null;
           document.querySelectorAll(".srv-btn").forEach(b => b.classList.remove("border-oro", "bg-oro/10"));
           btn.classList.add("border-oro", "bg-oro/10");
-          actualizarPasos();
-          cargarDisponibilidad();
+          actualizarResumen();
         };
         cont.appendChild(btn);
         if (idx === 0) btn.click();
@@ -247,7 +319,7 @@
       const contHoras = document.getElementById("lista-horas");
       const contador = document.getElementById("contador-horas");
       horaSeleccionada = null;
-      actualizarPasos();
+      actualizarResumen();
       if (!barberoId || !servicioSeleccionado || !fecha) return;
 
       const res = await fetch(`${API_URL}/disponibilidad?slug=${SLUG}&barbero_id=${barberoId}&servicio_id=${servicioSeleccionado.id}&fecha=${fecha}`);
@@ -270,7 +342,7 @@
           horaSeleccionada = hora;
           document.querySelectorAll(".hora-btn").forEach(x => x.classList.remove("bg-oro", "text-black", "border-oro"));
           hBtn.classList.add("bg-oro", "text-black", "border-oro");
-          actualizarPasos();
+          actualizarResumen();
         };
         contHoras.appendChild(hBtn);
       });
@@ -309,7 +381,10 @@
         ? data.cita.inicio.slice(11, 16)
         : horaSeleccionada;
 
-      cargarDisponibilidad();
+      horaSeleccionada = null;
+      document.getElementById("cliente-nombre").value = "";
+      document.getElementById("cliente-contacto").value = "";
+      irEtapa(1);
       mostrarMensaje(
         "msg-cliente",
         `Cita agendada para ${nombre} a las ${horaConfirmada}. Aviso de reserva y recordatorio -1h programados.`,
