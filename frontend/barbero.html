@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Randy · Street Legends Barber Home Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            oro: '#D4A038',
+            oscuro: '#0E0E10',
+            tarjeta: '#17171B',
+            borde: '#2A2A32'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-oscuro text-zinc-100 min-h-screen antialiased">
+  <div class="max-w-2xl mx-auto px-4 py-8 space-y-6">
+    <header class="bg-tarjeta border border-borde rounded-2xl p-6 text-center space-y-2">
+      <p class="text-xs uppercase tracking-[0.25em] text-oro font-semibold">Barber Home Studio · Panel Interno</p>
+      <h1 id="titulo-negocio" class="text-2xl font-black text-white">Street Legends</h1>
+      <p id="subtitulo-barbero" class="text-sm text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
+    </header>
+
+    <!-- BLOQUEO POR PIN -->
+    <section id="bloqueo-pin" class="bg-tarjeta border border-borde rounded-2xl p-6 space-y-4">
+      <div class="space-y-1">
+        <h2 class="text-base font-bold text-white">Acceso restringido a Randy</h2>
+        <p class="text-xs text-zinc-400">Ingresa el PIN del barbero para administrar citas, fidelidad y avisos.</p>
+      </div>
+      <form onsubmit="validarPin(event)" class="flex flex-col sm:flex-row gap-2.5">
+        <input id="input-pin" type="password" inputmode="numeric" placeholder="Ingresa PIN"
+          class="flex-1 bg-oscuro border border-borde rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        <button type="submit"
+          class="px-5 py-2.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm transition cursor-pointer">
+          Entrar al Panel
+        </button>
+      </form>
+      <p id="msg-pin" class="hidden text-xs text-rose-300"></p>
+    </section>
+
+    <!-- VISTA BARBERO Y NOTIFICACIONES -->
+    <section id="vista-barbero" class="hidden space-y-6">
+      <div class="flex justify-end">
+        <button onclick="cerrarSesionPin()"
+          class="px-3 py-1.5 rounded-lg bg-tarjeta hover:bg-zinc-800 border border-borde text-xs font-semibold text-zinc-300 cursor-pointer">
+          Bloquear Panel
+        </button>
+      </div>
+
+      <div class="bg-tarjeta border border-borde rounded-2xl p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-white">Citas del día</h2>
+            <p class="text-xs text-zinc-400">Completa o cancela directo sin copiar IDs.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="fecha-agenda" type="date" onchange="cargarAgendaYNotifs()"
+              class="bg-oscuro border border-borde rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <button onclick="procesarRecordatorios1h()"
+              class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-xs font-semibold text-oro cursor-pointer">
+              Avisos -1h
+            </button>
+            <button onclick="procesarRetencionSemanal()"
+              class="px-3 py-1.5 rounded-lg bg-oro/20 hover:bg-oro/30 border border-oro/40 text-xs font-semibold text-oro cursor-pointer">
+              Repaso 7 días
+            </button>
+          </div>
+        </div>
+
+        <div id="lista-citas-dia" class="space-y-2.5">
+          <p class="text-xs text-zinc-400">Cargando citas...</p>
+        </div>
+
+        <div id="msg-barbero" class="hidden text-sm rounded-xl p-3.5 border"></div>
+      </div>
+
+      <div class="bg-tarjeta border border-borde rounded-2xl p-6 space-y-3">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Notificaciones (Reserva · -1h · Cancelación · 7d)</h3>
+        <div id="lista-notificaciones" class="space-y-2 max-h-72 overflow-y-auto">
+          <p class="text-xs text-zinc-400">Sin notificaciones aún.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const paramsURL = new URLSearchParams(window.location.search);
+    const API_URL =
+      paramsURL.get("api") ||
+      (window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost" || window.location.protocol === "file:"
+        ? "http://127.0.0.1:8000"
+        : "https://barber-saas-ennq.onrender.com");
+    const SLUG = "street-legends";
+    const PIN_BARBERO = "1234";
+    const STORAGE_KEY = "sl_barbero_auth_ok";
+
+    function mostrarMensaje(idEl, texto, ok = true) {
+      const el = document.getElementById(idEl);
+      el.classList.remove("hidden");
+      el.className = ok
+        ? "text-sm rounded-xl p-3.5 border bg-emerald-950/50 border-emerald-700 text-emerald-200 whitespace-pre-line"
+        : "text-sm rounded-xl p-3.5 border bg-rose-950/50 border-rose-700 text-rose-200 whitespace-pre-line";
+      el.textContent = texto;
+    }
+
+    function desbloquearVista() {
+      document.getElementById("bloqueo-pin").classList.add("hidden");
+      document.getElementById("vista-barbero").classList.remove("hidden");
+      cargarAgendaYNotifs();
+    }
+
+    function validarPin(event) {
+      event.preventDefault();
+      const pinIngresado = document.getElementById("input-pin").value.trim();
+      const msgPin = document.getElementById("msg-pin");
+      if (pinIngresado === PIN_BARBERO) {
+        sessionStorage.setItem(STORAGE_KEY, "1");
+        msgPin.classList.add("hidden");
+        desbloquearVista();
+      } else {
+        msgPin.textContent = "PIN incorrecto. Inténtalo de nuevo.";
+        msgPin.classList.remove("hidden");
+      }
+    }
+
+    function cerrarSesionPin() {
+      sessionStorage.removeItem(STORAGE_KEY);
+      document.getElementById("input-pin").value = "";
+      document.getElementById("vista-barbero").classList.add("hidden");
+      document.getElementById("bloqueo-pin").classList.remove("hidden");
+    }
+
+    async function iniciar() {
+      const hoy = new Date().toISOString().split("T")[0];
+      document.getElementById("fecha-agenda").value = hoy;
+
+      const res = await fetch(`${API_URL}/negocio/${SLUG}/info`);
+      const data = await res.json();
+
+      document.getElementById("titulo-negocio").textContent = data.negocio.nombre;
+      if (data.barberos.length > 0) {
+        document.getElementById("subtitulo-barbero").textContent = `Barbero: ${data.barberos[0].nombre} · 10:00 – 21:00`;
+      }
+
+      if (sessionStorage.getItem(STORAGE_KEY) === "1") {
+        desbloquearVista();
+      }
+    }
+
+    async function cargarAgendaYNotifs() {
+      const fecha = document.getElementById("fecha-agenda").value;
+      const [citasRes, notifsRes] = await Promise.all([
+        fetch(`${API_URL}/citas/dia?slug=${SLUG}&fecha=${fecha}`),
+        fetch(`${API_URL}/notificaciones?slug=${SLUG}`)
+      ]);
+      const citasData = await citasRes.json();
+      const notifsData = await notifsRes.json();
+
+      const contCitas = document.getElementById("lista-citas-dia");
+      contCitas.innerHTML = "";
+      if (!citasData.citas || citasData.citas.length === 0) {
+        contCitas.innerHTML = `<p class="text-xs text-zinc-400">No hay citas para esta fecha.</p>`;
+      } else {
+        citasData.citas.forEach(c => {
+          const hora = (c.inicio || "").slice(11, 16);
+          const fila = document.createElement("div");
+          fila.className = "flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-oscuro border border-borde";
+          const acciones = c.estado === "confirmada"
+            ? `
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="completarCita('${c.id}', false)" class="px-2.5 py-1 rounded-lg bg-oro text-black text-xs font-bold cursor-pointer">Terminé (+1)</button>
+                <button onclick="completarCita('${c.id}', true)" class="px-2.5 py-1 rounded-lg bg-amber-300 text-black text-xs font-bold cursor-pointer">+2 Amigo</button>
+                <button onclick="cancelarCita('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950 text-rose-200 border border-rose-800 text-xs font-semibold cursor-pointer">Cancelar</button>
+              </div>
+            `
+            : `<span class="text-xs uppercase font-bold text-zinc-400">${c.estado}</span>`;
+
+          fila.innerHTML = `
+            <div>
+              <p class="text-sm font-bold text-white">${hora} · ${c.cliente_nombre}</p>
+              <p class="text-xs text-zinc-400">Canal: ${c.canal} · $${Number(c.precio_cobrado_clp || 0).toLocaleString("es-CL")}</p>
+            </div>
+            ${acciones}
+          `;
+          contCitas.appendChild(fila);
+        });
+      }
+
+      const contNotifs = document.getElementById("lista-notificaciones");
+      contNotifs.innerHTML = "";
+      (notifsData.notificaciones || []).forEach(n => {
+        const item = document.createElement("div");
+        item.className = "p-2.5 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
+        item.innerHTML = `
+          <div class="flex justify-between text-oro font-semibold">
+            <span>[${n.evento}] → ${n.destinatario_rol}</span>
+            <span>${n.estado}</span>
+          </div>
+          <p class="text-zinc-300">${n.mensaje}</p>
+        `;
+        contNotifs.appendChild(item);
+      });
+    }
+
+    async function completarCita(citaId, trajoAmigo) {
+      const res = await fetch(`${API_URL}/citas/${citaId}/completar`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ trajo_amigo: trajoAmigo })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const fid = data.fidelidad;
+        mostrarMensaje("msg-barbero", fid ? `Corte completado. Puntos actuales: ${fid.puntos_actuales}/${fid.meta_corte_gratis}` : "Corte completado.", true);
+        cargarAgendaYNotifs();
+      }
+    }
+
+    async function cancelarCita(citaId) {
+      const res = await fetch(`${API_URL}/citas/${citaId}/cancelar`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ motivo: "Cancelación desde panel" })
+      });
+      if (res.ok) {
+        mostrarMensaje("msg-barbero", "Cita cancelada. Se notificó al cliente y a Randy y se liberó el bloque.", true);
+        cargarAgendaYNotifs();
+      }
+    }
+
+    async function procesarRecordatorios1h() {
+      const res = await fetch(`${API_URL}/notificaciones/procesar-1h?slug=${SLUG}`, { method: "POST" });
+      const data = await res.json();
+      mostrarMensaje("msg-barbero", `Recordatorios -1h procesados: ${data.recordatorios_1h_procesados}`, true);
+      cargarAgendaYNotifs();
+    }
+
+    async function procesarRetencionSemanal() {
+      const res = await fetch(`${API_URL}/retencion/procesar?slug=${SLUG}`, { method: "POST" });
+      const data = await res.json();
+      mostrarMensaje(
+        "msg-barbero",
+        `Avisos semanales de repaso procesados: ${data.enviados} cliente(s) notificado(s).`,
+        true
+      );
+      cargarAgendaYNotifs();
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
