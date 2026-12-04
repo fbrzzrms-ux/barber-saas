@@ -21,23 +21,68 @@
     }
   </script>
 </head>
-<body class="bg-oscuro text-zinc-100 min-h-screen antialiased">
-  <div class="max-w-2xl mx-auto px-4 py-8 space-y-6">
-    <header class="bg-tarjeta border border-borde rounded-2xl p-6 text-center space-y-2">
-      <p class="text-xs uppercase tracking-[0.25em] text-oro font-semibold">Barber Home Studio · Panel Interno</p>
-      <h1 id="titulo-negocio" class="text-2xl font-black text-white">Street Legends</h1>
-      <p id="subtitulo-barbero" class="text-sm text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
+<body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
+  <div class="max-w-3xl mx-auto px-4 py-7 space-y-6">
+    <!-- TOP BAR ESTILO BARBERFLOW AI -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-tarjeta/80 border border-borde rounded-2xl px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-oro text-black font-black text-xs tracking-tighter">
+          BF
+        </span>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-extrabold tracking-tight text-white">BarberFlow</span>
+            <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-oro/15 text-oro border border-oro/30">
+              AI Studio
+            </span>
+          </div>
+          <p class="text-[11px] text-zinc-400">Panel Operativo · Vista del Barbero</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-950/60 text-emerald-300 border border-emerald-800/60">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Agenda en vivo
+        </span>
+        <button id="btn-bloquear-top" onclick="cerrarSesionPin()" type="button"
+          class="hidden px-3 py-1.5 rounded-lg bg-oscuro hover:bg-zinc-800 border border-borde text-xs font-semibold text-zinc-300 transition cursor-pointer">
+          Bloquear Panel
+        </button>
+      </div>
+    </div>
+
+    <!-- HEADER IDENTIDAD DEL ESTUDIO Y LOGOTIPO -->
+    <header class="bg-tarjeta border border-borde rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div id="logo-barbero"
+          class="w-14 h-14 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
+          <span id="logo-iniciales" class="text-lg font-black tracking-wider text-oro">SL</span>
+        </div>
+        <div class="space-y-1">
+          <p class="text-[11px] uppercase tracking-[0.22em] text-oro font-bold">Barber Home Studio</p>
+          <h1 id="titulo-negocio" class="text-2xl font-black text-white tracking-tight">Street Legends</h1>
+          <p id="subtitulo-barbero" class="text-xs sm:text-sm text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <span class="px-3 py-1.5 rounded-xl bg-oscuro border border-borde text-xs text-zinc-300 font-medium">
+          Ciclo 10 pts · Retención 7d
+        </span>
+      </div>
     </header>
 
     <!-- BLOQUEO POR PIN -->
     <section id="bloqueo-pin" class="bg-tarjeta border border-borde rounded-2xl p-6 space-y-4">
       <div class="space-y-1">
-        <h2 class="text-base font-bold text-white">Acceso restringido a Randy</h2>
-        <p class="text-xs text-zinc-400">Ingresa el PIN del barbero para administrar citas, fidelidad y avisos.</p>
+        <p class="text-[11px] uppercase tracking-wider text-oro font-bold">Seguridad del Panel</p>
+        <h2 class="text-lg font-bold text-white">Acceso restringido a Randy</h2>
+        <p class="text-xs text-zinc-400">Ingresa tu PIN para ver las métricas del día, gestionar citas, sumar puntos y disparar avisos.</p>
       </div>
       <form onsubmit="validarPin(event)" class="flex flex-col sm:flex-row gap-2.5">
-        <input id="input-pin" type="password" inputmode="numeric" placeholder="Ingresa PIN"
-          class="flex-1 bg-oscuro border border-borde rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        <input id="input-pin" type="password" inputmode="numeric" placeholder="Ingresa tu PIN"
+          class="flex-1 bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white transition" />
         <button type="submit"
           class="px-5 py-2.5 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm transition cursor-pointer">
           Entrar al Panel
@@ -48,28 +93,52 @@
 
     <!-- VISTA BARBERO Y NOTIFICACIONES -->
     <section id="vista-barbero" class="hidden space-y-6">
-      <div class="flex justify-end">
-        <button onclick="cerrarSesionPin()"
-          class="px-3 py-1.5 rounded-lg bg-tarjeta hover:bg-zinc-800 border border-borde text-xs font-semibold text-zinc-300 cursor-pointer">
-          Bloquear Panel
-        </button>
+      <!-- TARJETAS DE MÉTRICAS ESTILO MAQUETA -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-400">Cortes Hoy</span>
+            <span class="text-xs font-bold text-oro">Agenda</span>
+          </div>
+          <p id="metrica-cortes" class="text-2xl font-black text-white">0 / 0</p>
+          <p id="metrica-cortes-sub" class="text-[11px] text-zinc-400">Completados / Agendados</p>
+        </div>
+
+        <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-400">Caja Estimada</span>
+            <span class="text-xs font-bold text-oro">CLP</span>
+          </div>
+          <p id="metrica-caja" class="text-2xl font-black text-oro">$0</p>
+          <p id="metrica-caja-sub" class="text-[11px] text-zinc-400">Cobrado hoy: $0</p>
+        </div>
+
+        <div class="bg-tarjeta border border-borde rounded-2xl p-4 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-zinc-400">Pendientes Hoy</span>
+            <span class="text-xs font-bold text-zinc-300">Sillón</span>
+          </div>
+          <p id="metrica-pendientes" class="text-2xl font-black text-white">0</p>
+          <p class="text-[11px] text-zinc-400">Citas por atender en la fecha</p>
+        </div>
       </div>
 
+      <!-- AGENDA DEL DÍA -->
       <div class="bg-tarjeta border border-borde rounded-2xl p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3 border-b border-borde">
           <div>
-            <h2 class="text-base font-bold text-white">Citas del día</h2>
-            <p class="text-xs text-zinc-400">Completa o cancela directo sin copiar IDs.</p>
+            <h2 class="text-base font-bold text-white">Agenda del día</h2>
+            <p class="text-xs text-zinc-400">Completa cortes (+1 o +2 Amigo) o cancela directo sin copiar IDs.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="fecha-agenda" type="date" onchange="cargarAgendaYNotifs()"
-              class="bg-oscuro border border-borde rounded-lg px-2.5 py-1.5 text-xs text-white" />
-            <button onclick="procesarRecordatorios1h()"
-              class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-xs font-semibold text-oro cursor-pointer">
+              class="bg-oscuro border border-borde rounded-xl px-3 py-1.5 text-xs text-white" />
+            <button onclick="procesarRecordatorios1h()" type="button"
+              class="px-3 py-1.5 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde text-xs font-semibold text-oro transition cursor-pointer">
               Avisos -1h
             </button>
-            <button onclick="procesarRetencionSemanal()"
-              class="px-3 py-1.5 rounded-lg bg-oro/20 hover:bg-oro/30 border border-oro/40 text-xs font-semibold text-oro cursor-pointer">
+            <button onclick="procesarRetencionSemanal()" type="button"
+              class="px-3 py-1.5 rounded-xl bg-oro/15 hover:bg-oro/25 border border-oro/40 text-xs font-semibold text-oro transition cursor-pointer">
               Repaso 7 días
             </button>
           </div>
@@ -82,9 +151,15 @@
         <div id="msg-barbero" class="hidden text-sm rounded-xl p-3.5 border"></div>
       </div>
 
+      <!-- NOTIFICACIONES -->
       <div class="bg-tarjeta border border-borde rounded-2xl p-6 space-y-3">
-        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Notificaciones (Reserva · -1h · Cancelación · 7d)</h3>
-        <div id="lista-notificaciones" class="space-y-2 max-h-72 overflow-y-auto">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider">
+            Notificaciones (Reserva · -1h · Cancelación · 7d)
+          </h3>
+          <span class="text-[11px] text-zinc-500">Últimos registros</span>
+        </div>
+        <div id="lista-notificaciones" class="space-y-2 max-h-72 overflow-y-auto pr-1">
           <p class="text-xs text-zinc-400">Sin notificaciones aún.</p>
         </div>
       </div>
@@ -111,9 +186,27 @@
       el.textContent = texto;
     }
 
+    function actualizarMetricas(citas) {
+      const lista = citas || [];
+      const total = lista.length;
+      const completadas = lista.filter(c => c.estado === "completada");
+      const confirmadas = lista.filter(c => c.estado === "confirmada");
+
+      const cobrado = completadas.reduce((acc, c) => acc + Number(c.precio_cobrado_clp || 0), 0);
+      const estimadoTotal = lista
+        .filter(c => c.estado !== "cancelada")
+        .reduce((acc, c) => acc + Number(c.precio_cobrado_clp || 0), 0);
+
+      document.getElementById("metrica-cortes").textContent = `${completadas.length} / ${total}`;
+      document.getElementById("metrica-caja").textContent = `$${estimadoTotal.toLocaleString("es-CL")}`;
+      document.getElementById("metrica-caja-sub").textContent = `Cobrado hoy: $${cobrado.toLocaleString("es-CL")}`;
+      document.getElementById("metrica-pendientes").textContent = `${confirmadas.length}`;
+    }
+
     function desbloquearVista() {
       document.getElementById("bloqueo-pin").classList.add("hidden");
       document.getElementById("vista-barbero").classList.remove("hidden");
+      document.getElementById("btn-bloquear-top").classList.remove("hidden");
       cargarAgendaYNotifs();
     }
 
@@ -135,6 +228,7 @@
       sessionStorage.removeItem(STORAGE_KEY);
       document.getElementById("input-pin").value = "";
       document.getElementById("vista-barbero").classList.add("hidden");
+      document.getElementById("btn-bloquear-top").classList.add("hidden");
       document.getElementById("bloqueo-pin").classList.remove("hidden");
     }
 
@@ -145,7 +239,15 @@
       const res = await fetch(`${API_URL}/negocio/${SLUG}/info`);
       const data = await res.json();
 
-      document.getElementById("titulo-negocio").textContent = data.negocio.nombre;
+      const nombreNegocio = data.negocio.nombre || "Street Legends";
+      document.getElementById("titulo-negocio").textContent = nombreNegocio;
+
+      const palabras = nombreNegocio.trim().split(/\s+/);
+      const iniciales = palabras.length >= 2
+        ? `${palabras[0][0] || ""}${palabras[1][0] || ""}`.toUpperCase()
+        : nombreNegocio.slice(0, 2).toUpperCase();
+      document.getElementById("logo-iniciales").textContent = iniciales || "SL";
+
       if (data.barberos.length > 0) {
         document.getElementById("subtitulo-barbero").textContent = `Barbero: ${data.barberos[0].nombre} · 10:00 – 21:00`;
       }
@@ -164,6 +266,8 @@
       const citasData = await citasRes.json();
       const notifsData = await notifsRes.json();
 
+      actualizarMetricas(citasData.citas || []);
+
       const contCitas = document.getElementById("lista-citas-dia");
       contCitas.innerHTML = "";
       if (!citasData.citas || citasData.citas.length === 0) {
@@ -172,16 +276,22 @@
         citasData.citas.forEach(c => {
           const hora = (c.inicio || "").slice(11, 16);
           const fila = document.createElement("div");
-          fila.className = "flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-oscuro border border-borde";
+          fila.className = "flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-oscuro border border-borde";
+          const badgeEstado = c.estado === "completada"
+            ? `<span class="text-[11px] uppercase font-bold px-2.5 py-1 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-800/70">Completada</span>`
+            : c.estado === "cancelada"
+              ? `<span class="text-[11px] uppercase font-bold px-2.5 py-1 rounded-lg bg-zinc-900 text-zinc-400 border border-borde">Cancelada</span>`
+              : `<span class="text-[11px] uppercase font-bold px-2.5 py-1 rounded-lg bg-oro/15 text-oro border border-oro/30">Confirmada</span>`;
+
           const acciones = c.estado === "confirmada"
             ? `
-              <div class="flex flex-wrap gap-1.5">
-                <button onclick="completarCita('${c.id}', false)" class="px-2.5 py-1 rounded-lg bg-oro text-black text-xs font-bold cursor-pointer">Terminé (+1)</button>
-                <button onclick="completarCita('${c.id}', true)" class="px-2.5 py-1 rounded-lg bg-amber-300 text-black text-xs font-bold cursor-pointer">+2 Amigo</button>
-                <button onclick="cancelarCita('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950 text-rose-200 border border-rose-800 text-xs font-semibold cursor-pointer">Cancelar</button>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="completarCita('${c.id}', false)" class="px-2.5 py-1.5 rounded-lg bg-oro hover:bg-amber-400 text-black text-xs font-bold transition cursor-pointer">Terminé (+1)</button>
+                <button onclick="completarCita('${c.id}', true)" class="px-2.5 py-1.5 rounded-lg bg-amber-300 hover:bg-amber-200 text-black text-xs font-bold transition cursor-pointer">+2 Amigo</button>
+                <button onclick="cancelarCita('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800 text-xs font-semibold transition cursor-pointer">Cancelar</button>
               </div>
             `
-            : `<span class="text-xs uppercase font-bold text-zinc-400">${c.estado}</span>`;
+            : badgeEstado;
 
           fila.innerHTML = `
             <div>
@@ -198,7 +308,7 @@
       contNotifs.innerHTML = "";
       (notifsData.notificaciones || []).forEach(n => {
         const item = document.createElement("div");
-        item.className = "p-2.5 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
+        item.className = "p-3 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
         item.innerHTML = `
           <div class="flex justify-between text-oro font-semibold">
             <span>[${n.evento}] → ${n.destinatario_rol}</span>
