@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.4.0"
+    version="0.4.1"
 )
 
 app.add_middleware(
@@ -71,6 +71,13 @@ class CrearBloqueoRequest(BaseModel):
     motivo: Optional[str] = "Bloqueo desde panel"
 
 
+class BloquearDiaRequest(BaseModel):
+    negocio_slug: str
+    barbero_id: str
+    fecha: date
+    motivo: Optional[str] = "Agenda bloqueada por hoy"
+
+
 def _obtener_negocio_por_slug(slug: str) -> dict:
     res = supabase.table("negocios").select("*").eq("slug", slug).eq("activo", True).execute()
     if not res.data:
@@ -87,6 +94,16 @@ def _parse_dt(val: str) -> datetime:
 
 def _hay_cruce(inicio_a: datetime, fin_a: datetime, inicio_b: datetime, fin_b: datetime) -> bool:
     return inicio_a < fin_b and fin_a > inicio_b
+
+
+def _generar_slots_dia() -> list[str]:
+    slots = []
+    candidato = datetime.combine(date.today(), HORA_APERTURA)
+    cierre = datetime.combine(date.today(), HORA_CIERRE)
+    while candidato < cierre:
+        slots.append(candidato.strftime("%H:%M"))
+        candidato += timedelta(minutes=PASO_MINUTOS)
+    return slots
 
 
 def _normalizar_servicios(negocio_id: str, servicios_db: list) -> list:
@@ -254,13 +271,15 @@ def obtener_disponibilidad(
         .select("id, inicio, fin, motivo")
         .eq("negocio_id", negocio_id)
         .eq("barbero_id", barbero_id)
-        .gte("fin", inicio_dia.isoformat())
-        .lte("inicio", fin_dia.isoformat())
         .execute()
     )
 
     ocupados = [(_parse_dt(c["inicio"]), _parse_dt(c["fin"])) for c in citas_res.data]
-    ocupados += [(_parse_dt(b["inicio"]), _parse_dt(b["fin"])) for b in bloqueos_res.data]
+    for b in bloqueos_res.data:
+        b_ini = _parse_dt(b["inicio"])
+        b_fin = _parse_dt(b["fin"])
+        if _hay_cruce(inicio_dia, fin_dia, b_ini, b_fin):
+            ocupados.append((b_ini, b_fin))
 
     slots_disponibles = []
     candidato = inicio_dia
@@ -319,20 +338,29 @@ def listar_bloqueos_dia(
     fecha: date = Query(..., description="Formato YYYY-MM-DD")
 ):
     negocio = _obtener_negocio_por_slug(slug)
-    inicio_dia = datetime.combine(fecha, time(0, 0)).isoformat()
-    fin_dia = datetime.combine(fecha, time(23, 59, 59)).isoformat()
+    inicio_dia = datetime.combine(fecha, time(0, 0))
+    fin_dia = datetime.combine(fecha, time(23, 59, 59))
 
-    bloqueos = (
+    bloqueos_raw = (
         supabase.table("bloqueos_horario")
         .select("*")
         .eq("negocio_id", negocio["id"])
-        .gte("fin", inicio_dia)
-        .lte("inicio", fin_dia)
         .order("inicio", desc=False)
         .execute()
         .data
     )
-    return {"fecha": fecha.isoformat(), "bloqueos": bloqueos}
+
+    bloqueos_dia = []
+    for b in bloqueos_raw:
+        b_ini = _parse_dt(b["inicio"])
+        b_fin = _parse_dt(b["fin"])
+        if _hay_cruce(inicio_dia, fin_dia, b_ini, b_fin):
+            item = dict(b)
+            item["inicio"] = b_ini.isoformat()
+            item["fin"] = b_fin.isoformat()
+            bloqueos_dia.append(item)
+
+    return {"fecha": fecha.isoformat(), "bloqueos": bloqueos_dia}
 
 
 @app.post("/bloqueos")
@@ -348,7 +376,7 @@ def crear_bloqueo(payload: CrearBloqueoRequest):
     fin_dt = (
         (payload.fin.astimezone(ZONA_CHILE).replace(tzinfo=None) if payload.fin.tzinfo else payload.fin)
         if payload.fin
-        else inicio_dt + timedelta(minutes=DURACION_ESTANDAR_MIN)
+        else inicio_dt + timedelta(minutes=PASO_MINUTOS)
     )
 
     res = (
@@ -363,6 +391,60 @@ def crear_bloqueo(payload: CrearBloqueoRequest):
         .execute()
     )
     return {"mensaje": "Bloqueo creado", "bloqueo": res.data[0]}
+
+
+@app.post("/bloqueos/dia-completo")
+def bloquear_resto_dia(payload: BloquearDiaRequest):
+    negocio = _obtener_negocio_por_slug(payload.negocio_slug)
+    negocio_id = negocio["id"]
+
+    inicio_dia = datetime.combine(payload.fecha, HORA_APERTURA)
+    fin_dia = datetime.combine(payload.fecha, HORA_CIERRE)
+
+    citas_res = (
+        supabase.table("citas")
+        .select("inicio, fin")
+        .eq("negocio_id", negocio_id)
+        .eq("barbero_id", payload.barbero_id)
+        .in_("estado", ["confirmada", "completada"])
+        .execute()
+    )
+    bloqueos_res = (
+        supabase.table("bloqueos_horario")
+        .select("inicio, fin")
+        .eq("negocio_id", negocio_id)
+        .eq("barbero_id", payload.barbero_id)
+        .execute()
+    )
+
+    ocupados = [(_parse_dt(c["inicio"]), _parse_dt(c["fin"])) for c in citas_res.data]
+    ocupados += [(_parse_dt(b["inicio"]), _parse_dt(b["fin"])) for b in bloqueos_res.data]
+
+    nuevos_bloqueos = []
+    candidato = inicio_dia
+    while candidato + timedelta(minutes=PASO_MINUTOS) <= fin_dia:
+        fin_slot = candidato + timedelta(minutes=PASO_MINUTOS)
+        chocando = any(_hay_cruce(candidato, fin_slot, occ_ini, occ_fin) for occ_ini, occ_fin in ocupados)
+        if not chocando:
+            nuevos_bloqueos.append({
+                "negocio_id": negocio_id,
+                "barbero_id": payload.barbero_id,
+                "inicio": candidato.isoformat(),
+                "fin": fin_slot.isoformat(),
+                "motivo": payload.motivo or "Bloqueado por cierre de día"
+            })
+        candidato += timedelta(minutes=PASO_MINUTOS)
+
+    insertados = []
+    if nuevos_bloqueos:
+        res = supabase.table("bloqueos_horario").insert(nuevos_bloqueos).execute()
+        insertados = res.data or []
+
+    return {
+        "mensaje": "Bloques libres del día bloqueados",
+        "fecha": payload.fecha.isoformat(),
+        "bloqueados": len(insertados)
+    }
 
 
 @app.delete("/bloqueos/{bloqueo_id}")
