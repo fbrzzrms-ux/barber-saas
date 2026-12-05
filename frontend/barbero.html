@@ -113,7 +113,7 @@
           </div>
           <div>
             <p id="estado-agenda-titulo" class="text-xs font-bold text-white">Agenda Abierta Hoy</p>
-            <p id="estado-agenda-sub" class="text-[11px] text-zinc-400">Ofreciendo bloques libres</p>
+            <p id="estado-agenda-sub" class="text-[11px] text-zinc-400">Bloques de 1 hora · 10:00 – 21:00</p>
           </div>
         </div>
         <button id="btn-toggle-agenda" onclick="toggleAgendaAbierta()" type="button" aria-pressed="true"
@@ -130,7 +130,7 @@
           </div>
           <div>
             <p class="text-xs font-bold text-white">Bloquear Todo el Día</p>
-            <p class="text-[11px] text-zinc-400">Bloquea horarios libres (respeta reservas)</p>
+            <p class="text-[11px] text-zinc-400">Bloquea todo menos citas agendadas</p>
           </div>
         </div>
         <span class="text-zinc-400 text-sm">›</span>
@@ -235,19 +235,16 @@
       const btn = document.getElementById("btn-toggle-agenda");
       const dot = document.getElementById("dot-toggle-agenda");
       const titulo = document.getElementById("estado-agenda-titulo");
-      const sub = document.getElementById("estado-agenda-sub");
 
       btn.setAttribute("aria-pressed", String(agendaAbiertaHoy));
       if (agendaAbiertaHoy) {
         btn.className = "w-11 h-6 rounded-full bg-oro p-0.5 transition flex items-center justify-end cursor-pointer";
         dot.className = "w-5 h-5 rounded-full bg-black transition";
         titulo.textContent = "Agenda Abierta Hoy";
-        sub.textContent = "Ofreciendo bloques libres";
       } else {
         btn.className = "w-11 h-6 rounded-full bg-zinc-700 p-0.5 transition flex items-center justify-start cursor-pointer";
         dot.className = "w-5 h-5 rounded-full bg-zinc-300 transition";
         titulo.textContent = "Agenda Pausada Hoy";
-        sub.textContent = "Bloques ocultos en esta vista";
       }
       cargarAgendaYNotifs();
     }
@@ -263,14 +260,14 @@
           negocio_slug: SLUG,
           barbero_id: barberoId,
           fecha,
-          motivo: "Agenda bloqueada por hoy"
+          motivo: "Randy no atenderá este día"
         })
       });
       const data = await res.json();
       if (res.ok) {
         mostrarMensaje(
           "msg-barbero",
-          `Se bloquearon ${data.bloqueados || 0} bloque(s) libres en la base de datos (las citas reservadas se mantienen).`,
+          `Día bloqueado en BD (${data.bloqueados || 0} bloque(s) nuevos). Las citas agendadas se mantienen intactas.`,
           true
         );
         await cargarAgendaYNotifs();
@@ -283,6 +280,11 @@
       const fecha = document.getElementById("fecha-agenda").value;
       if (!barberoId || !fecha) return;
 
+      const [h, m] = hora.split(":").map(Number);
+      const inicioDate = new Date(`${fecha}T${hora}:00`);
+      const finDate = new Date(inicioDate.getTime() + 60 * 60 * 1000);
+      const finStr = `${String(finDate.getHours()).padStart(2, "0")}:${String(finDate.getMinutes()).padStart(2, "0")}:00`;
+
       const res = await fetch(`${API_URL}/bloqueos`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -290,7 +292,8 @@
           negocio_slug: SLUG,
           barbero_id: barberoId,
           inicio: `${fecha}T${hora}:00`,
-          motivo: "Bloqueo manual desde panel"
+          fin: `${fecha}T${finStr}`,
+          motivo: "Bloqueo manual desde panel (1h)"
         })
       });
       if (res.ok) {
@@ -328,11 +331,11 @@
       const slots = [];
       let mins = 10 * 60;
       const finMins = 21 * 60;
-      while (mins < finMins) {
+      while (mins + 60 <= finMins) {
         const h = String(Math.floor(mins / 60)).padStart(2, "0");
         const m = String(mins % 60).padStart(2, "0");
         slots.push(`${h}:${m}`);
-        mins += 30;
+        mins += 60;
       }
       return slots;
     }
@@ -427,7 +430,7 @@
           fila.setAttribute("data-bloque-libre", "true");
           fila.className = "flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-oscuro/45 border border-borde/70";
           const estadoTexto = agendaAbiertaHoy
-            ? `<span class="text-xs text-zinc-400"><span class="text-emerald-400 mr-1.5">•</span>Disponible <span class="text-zinc-500">(Visible en Web)</span></span>`
+            ? `<span class="text-xs text-zinc-400"><span class="text-emerald-400 mr-1.5">•</span>Disponible (1h) <span class="text-zinc-500">· Visible en Web</span></span>`
             : `<span class="text-xs text-zinc-500"><span class="text-zinc-600 mr-1.5">•</span>No disponible hoy</span>`;
 
           fila.innerHTML = `
@@ -445,7 +448,7 @@
         cont.appendChild(fila);
       });
 
-      document.getElementById("texto-bloques-libres").textContent = `${libresCount} bloques disponibles`;
+      document.getElementById("texto-bloques-libres").textContent = `${libresCount} bloques disponibles (1h)`;
     }
 
     async function iniciar() {

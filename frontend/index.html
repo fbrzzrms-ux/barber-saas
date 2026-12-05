@@ -24,21 +24,21 @@
 <body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
   <div class="max-w-xl mx-auto px-4 py-6 space-y-5">
     <!-- HEADER IDENTIDAD DEL ESTUDIO -->
-    <header class="bg-gradient-to-br from-tarjeta via-tarjeta to-oro/10 border border-borde rounded-3xl p-5 flex items-center justify-between gap-4 shadow-xl">
+    <header class="bg-gradient-to-br from-tarjeta via-tarjeta to-oro/15 border border-oro/25 rounded-3xl p-5 flex items-center justify-between gap-4 shadow-2xl">
       <div class="flex items-center gap-4">
-        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-oro/15 border border-oro/50 flex items-center justify-center shrink-0">
+        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-oro/15 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
           <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
         </div>
         <div class="space-y-0.5">
-          <p class="text-[10px] uppercase tracking-[0.22em] text-oro font-extrabold">Barber Home Studio</p>
+          <p class="text-[10px] uppercase tracking-[0.24em] text-oro font-extrabold">Barber Home Studio</p>
           <h1 id="titulo-negocio" class="text-xl font-black text-white tracking-tight">Street Legends</h1>
           <p id="subtitulo-barbero" class="text-xs text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
         </div>
       </div>
 
       <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-oro/15 text-oro border border-oro/35 shrink-0">
-        <span class="w-1.5 h-1.5 rounded-full bg-oro animate-pulse"></span>
-        60 min
+        <span class="w-1.5 h-1.5 rounded-full bg-oro"></span>
+        Bloques 1h
       </span>
     </header>
 
@@ -59,15 +59,15 @@
     </div>
 
     <!-- CONTENEDOR POR ETAPAS -->
-    <section class="bg-tarjeta border border-borde rounded-3xl p-5 sm:p-6 space-y-5 shadow-lg">
+    <section class="bg-tarjeta border border-borde rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
       <!-- ETAPA 1: SERVICIOS -->
       <div id="etapa-1" class="space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold text-white">Selecciona el servicio que buscas hoy</h2>
-            <p class="text-xs text-zinc-400">Sesiones de 60 min · Precios en CLP</p>
+            <p class="text-xs text-zinc-400">Turnos de 1 hora · Precios en CLP</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-oscuro border border-borde text-zinc-300">CLP</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-oscuro border border-borde text-oro">60 min</span>
         </div>
 
         <div id="lista-servicios" class="space-y-2.5">
@@ -75,7 +75,7 @@
         </div>
 
         <button onclick="irEtapa(2)" type="button"
-          class="w-full py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-md">
+          class="w-full py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg">
           Continuar a Fecha y Hora
         </button>
       </div>
@@ -85,7 +85,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold text-white">Elige fecha y bloque horario</h2>
-            <p id="sub-etapa-2" class="text-xs text-zinc-400">Disponibilidad real del sillón</p>
+            <p id="sub-etapa-2" class="text-xs text-zinc-400">Disponibilidad real del sillón · De 1h en 1h</p>
           </div>
           <span id="contador-horas" class="text-xs font-bold text-oro"></span>
         </div>
@@ -98,7 +98,7 @@
 
         <div>
           <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-2">Horas disponibles</label>
-          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto p-2.5 bg-oscuro/70 rounded-2xl border border-borde"></div>
+          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-52 overflow-y-auto p-3 bg-oscuro/70 rounded-2xl border border-borde"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -147,7 +147,7 @@
             Atrás
           </button>
           <button onclick="agendarCita()" type="button"
-            class="sm:col-span-2 py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-md">
+            class="sm:col-span-2 py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg">
             Confirmar Reserva
           </button>
         </div>
@@ -168,6 +168,7 @@
 
     let etapaActual = 1;
     let barberoId = null;
+    let nombreBarbero = "Randy";
     let servicioSeleccionado = null;
     let horaSeleccionada = null;
 
@@ -179,12 +180,16 @@
       return "💈";
     }
 
-    function mostrarMensaje(idEl, texto, ok = true) {
+    function mostrarMensaje(idEl, texto, tipo = "ok") {
       const el = document.getElementById(idEl);
       el.classList.remove("hidden");
-      el.className = ok
-        ? "text-sm rounded-2xl p-3.5 border bg-emerald-950/60 border-emerald-700 text-emerald-200 whitespace-pre-line"
-        : "text-sm rounded-2xl p-3.5 border bg-rose-950/60 border-rose-700 text-rose-200 whitespace-pre-line";
+      if (tipo === "ok") {
+        el.className = "text-sm rounded-2xl p-3.5 border bg-emerald-950/60 border-emerald-700 text-emerald-200 whitespace-pre-line";
+      } else if (tipo === "aviso") {
+        el.className = "text-sm rounded-2xl p-4 border bg-amber-950/45 border-oro/50 text-amber-100 whitespace-pre-line";
+      } else {
+        el.className = "text-sm rounded-2xl p-3.5 border bg-rose-950/60 border-rose-700 text-rose-200 whitespace-pre-line";
+      }
       el.textContent = texto;
     }
 
@@ -219,16 +224,16 @@
       ocultarMensaje();
 
       if (num === 2 && !servicioSeleccionado) {
-        mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", false);
+        mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", "error");
         return;
       }
       if (num === 3) {
         if (!servicioSeleccionado) {
-          mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", false);
+          mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", "error");
           return;
         }
         if (!horaSeleccionada) {
-          mostrarMensaje("msg-cliente", "Selecciona una hora disponible antes de confirmar.", false);
+          mostrarMensaje("msg-cliente", "Selecciona una hora disponible antes de confirmar.", "error");
           etapaActual = 2;
           num = 2;
         }
@@ -252,7 +257,7 @@
 
       if (etapaActual === 2) {
         document.getElementById("sub-etapa-2").textContent = servicioSeleccionado
-          ? `${servicioSeleccionado.nombre} · ${servicioSeleccionado.duracion_min} min`
+          ? `${servicioSeleccionado.nombre} · Bloques de 1 hora`
           : "Disponibilidad real del sillón";
         cargarDisponibilidad();
       }
@@ -279,7 +284,8 @@
 
       if (data.barberos && data.barberos.length > 0) {
         barberoId = data.barberos[0].id;
-        document.getElementById("subtitulo-barbero").textContent = `Barbero: ${data.barberos[0].nombre} · 10:00 – 21:00`;
+        nombreBarbero = data.barberos[0].nombre || "Randy";
+        document.getElementById("subtitulo-barbero").textContent = `Barbero: ${nombreBarbero} · 10:00 – 21:00`;
       }
 
       const cont = document.getElementById("lista-servicios");
@@ -296,7 +302,7 @@
             </span>
             <div>
               <p class="font-bold text-sm text-white">${srv.nombre}</p>
-              <p class="text-xs text-zinc-400">${srv.duracion_min} min</p>
+              <p class="text-xs text-zinc-400">60 min · Turno estándar</p>
             </div>
           </div>
           <span class="font-black text-oro text-sm shrink-0">$${Number(srv.precio_clp).toLocaleString("es-CL")}</span>
@@ -319,16 +325,27 @@
       const contador = document.getElementById("contador-horas");
       horaSeleccionada = null;
       actualizarResumen();
+      ocultarMensaje();
       if (!barberoId || !servicioSeleccionado || !fecha) return;
 
       const res = await fetch(`${API_URL}/disponibilidad?slug=${SLUG}&barbero_id=${barberoId}&servicio_id=${servicioSeleccionado.id}&fecha=${fecha}`);
       const data = await res.json();
       const horas = data.horarios_disponibles || [];
       contHoras.innerHTML = "";
-      contador.textContent = horas.length ? `${horas.length} libres` : "Sin horas";
+      contador.textContent = horas.length ? `${horas.length} libres` : "0 libres";
+
+      if (data.sin_atencion_hoy) {
+        contHoras.innerHTML = `<span class="text-xs text-amber-200/90 p-2">Agenda cerrada por hoy · Sin bloques disponibles.</span>`;
+        mostrarMensaje(
+          "msg-cliente",
+          `💈 ${nombreBarbero} no estará atendiendo este día (${fecha}) en Street Legends.\nElige otra fecha en el calendario para agendar tu turno.`,
+          "aviso"
+        );
+        return;
+      }
 
       if (horas.length === 0) {
-        contHoras.innerHTML = `<span class="text-xs text-zinc-500 p-2">No hay horarios disponibles para esta fecha.</span>`;
+        contHoras.innerHTML = `<span class="text-xs text-zinc-400 p-2">No quedan bloques libres en esta fecha. Prueba otro día.</span>`;
         return;
       }
 
@@ -336,7 +353,7 @@
         const hBtn = document.createElement("button");
         hBtn.type = "button";
         hBtn.textContent = hora;
-        hBtn.className = "hora-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-borde bg-oscuro hover:border-oro transition cursor-pointer";
+        hBtn.className = "hora-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-borde bg-oscuro hover:border-oro transition cursor-pointer";
         hBtn.onclick = () => {
           horaSeleccionada = hora;
           document.querySelectorAll(".hora-btn").forEach(x => x.classList.remove("bg-oro", "text-black", "border-oro"));
@@ -353,7 +370,7 @@
       const fecha = document.getElementById("fecha-cita").value;
 
       if (!servicioSeleccionado || !horaSeleccionada || !nombre) {
-        mostrarMensaje("msg-cliente", "Completa servicio, hora y tu nombre para confirmar.", false);
+        mostrarMensaje("msg-cliente", "Completa servicio, hora y tu nombre para confirmar.", "error");
         return;
       }
 
@@ -372,7 +389,7 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        mostrarMensaje("msg-cliente", data.detail || "Error al agendar.", false);
+        mostrarMensaje("msg-cliente", data.detail || "Error al agendar.", "error");
         return;
       }
 
@@ -387,7 +404,7 @@
       mostrarMensaje(
         "msg-cliente",
         `Cita agendada para ${nombre} a las ${horaConfirmada}. Aviso de reserva y recordatorio -1h programados.`,
-        true
+        "ok"
       );
     }
 
