@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.4.1"
+    version="0.4.2"
 )
 
 app.add_middleware(
@@ -104,6 +104,44 @@ def _generar_slots_dia() -> list[str]:
         slots.append(candidato.strftime("%H:%M"))
         candidato += timedelta(minutes=PASO_MINUTOS)
     return slots
+
+
+def _obtener_rangos_ocupados_fecha(negocio_id: str, barbero_id: str, fecha: date) -> list[tuple[datetime, datetime]]:
+    inicio_dia = datetime.combine(fecha, HORA_APERTURA)
+    fin_dia = datetime.combine(fecha, HORA_CIERRE)
+
+    citas_res = (
+        supabase.table("citas")
+        .select("inicio, fin, estado")
+        .eq("negocio_id", negocio_id)
+        .eq("barbero_id", barbero_id)
+        .in_("estado", ["confirmada", "completada"])
+        .execute()
+    )
+
+    bloqueos_res = (
+        supabase.table("bloqueos_horario")
+        .select("inicio, fin")
+        .eq("negocio_id", negocio_id)
+        .eq("barbero_id", barbero_id)
+        .execute()
+    )
+
+    ocupados: list[tuple[datetime, datetime]] = []
+
+    for c in citas_res.data:
+        c_ini = _parse_dt(c["inicio"])
+        c_fin = _parse_dt(c["fin"])
+        if c_ini.date() == fecha or _hay_cruce(inicio_dia, fin_dia, c_ini, c_fin):
+            ocupados.append((c_ini, c_fin))
+
+    for b in bloqueos_res.data:
+        b_ini = _parse_dt(b["inicio"])
+        b_fin = _parse_dt(b["fin"])
+        if b_ini.date() == fecha or _hay_cruce(inicio_dia, fin_dia, b_ini, b_fin):
+            ocupados.append((b_ini, b_fin))
+
+    return ocupados
 
 
 def _normalizar_servicios(negocio_id: str, servicios_db: list) -> list:
@@ -254,32 +292,7 @@ def obtener_disponibilidad(
 
     inicio_dia = datetime.combine(fecha, HORA_APERTURA)
     fin_dia = datetime.combine(fecha, HORA_CIERRE)
-
-    citas_res = (
-        supabase.table("citas")
-        .select("inicio, fin, estado")
-        .eq("negocio_id", negocio_id)
-        .eq("barbero_id", barbero_id)
-        .in_("estado", ["confirmada", "completada"])
-        .gte("inicio", inicio_dia.isoformat())
-        .lte("inicio", fin_dia.isoformat())
-        .execute()
-    )
-
-    bloqueos_res = (
-        supabase.table("bloqueos_horario")
-        .select("id, inicio, fin, motivo")
-        .eq("negocio_id", negocio_id)
-        .eq("barbero_id", barbero_id)
-        .execute()
-    )
-
-    ocupados = [(_parse_dt(c["inicio"]), _parse_dt(c["fin"])) for c in citas_res.data]
-    for b in bloqueos_res.data:
-        b_ini = _parse_dt(b["inicio"])
-        b_fin = _parse_dt(b["fin"])
-        if _hay_cruce(inicio_dia, fin_dia, b_ini, b_fin):
-            ocupados.append((b_ini, b_fin))
+    ocupados = _obtener_rangos_ocupados_fecha(negocio_id, barbero_id, fecha)
 
     slots_disponibles = []
     candidato = inicio_dia
@@ -401,24 +414,7 @@ def bloquear_resto_dia(payload: BloquearDiaRequest):
     inicio_dia = datetime.combine(payload.fecha, HORA_APERTURA)
     fin_dia = datetime.combine(payload.fecha, HORA_CIERRE)
 
-    citas_res = (
-        supabase.table("citas")
-        .select("inicio, fin")
-        .eq("negocio_id", negocio_id)
-        .eq("barbero_id", payload.barbero_id)
-        .in_("estado", ["confirmada", "completada"])
-        .execute()
-    )
-    bloqueos_res = (
-        supabase.table("bloqueos_horario")
-        .select("inicio, fin")
-        .eq("negocio_id", negocio_id)
-        .eq("barbero_id", payload.barbero_id)
-        .execute()
-    )
-
-    ocupados = [(_parse_dt(c["inicio"]), _parse_dt(c["fin"])) for c in citas_res.data]
-    ocupados += [(_parse_dt(b["inicio"]), _parse_dt(b["fin"])) for b in bloqueos_res.data]
+    ocupados = _obtener_rangos_ocupados_fecha(negocio_id, payload.barbero_id, payload.fecha)
 
     nuevos_bloqueos = []
     candidato = inicio_dia
@@ -431,8 +427,9 @@ def bloquear_resto_dia(payload: BloquearDiaRequest):
                 "barbero_id": payload.barbero_id,
                 "inicio": candidato.isoformat(),
                 "fin": fin_slot.isoformat(),
-                "motivo": payload.motivo or "Bloqueado por cierre de día"
+                "motivo": payload.motivo or "Agenda bloqueada por hoy"
             })
+            ocupados.append((candidato, fin_slot))
         candidato += timedelta(minutes=PASO_MINUTOS)
 
     insertados = []
