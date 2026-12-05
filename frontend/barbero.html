@@ -55,14 +55,19 @@
     <!-- CENTRO DE ALERTAS DEL BARBERO -->
     <section id="panel-alertas"
       class="hidden bg-tarjeta border border-oro/40 rounded-2xl p-4 space-y-3 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-borde pb-2">
+      <div class="flex items-center justify-between gap-2 border-b border-borde pb-2">
         <div>
           <h2 class="text-xs font-extrabold uppercase tracking-wider text-oro">Alertas para Randy</h2>
-          <p class="text-[11px] text-zinc-400">Solo avisos dirigidos al barbero</p>
+          <p class="text-[11px] text-zinc-400">Avisos dirigidos al barbero</p>
         </div>
-        <button onclick="toggleAlertas()" type="button" class="text-xs text-zinc-400 hover:text-white cursor-pointer">
-          Cerrar
-        </button>
+        <div class="flex items-center gap-3">
+          <button onclick="marcarAlertasLeidas()" type="button" class="text-xs font-semibold text-oro hover:underline cursor-pointer">
+            Marcar leídas
+          </button>
+          <button onclick="toggleAlertas()" type="button" class="text-xs text-zinc-400 hover:text-white cursor-pointer">
+            Cerrar
+          </button>
+        </div>
       </div>
       <div id="lista-notificaciones" class="space-y-2 max-h-64 overflow-y-auto pr-1">
         <p class="text-xs text-zinc-400">Sin alertas para el barbero.</p>
@@ -124,7 +129,7 @@
             🔒
           </div>
           <div>
-            <p class="text-xs font-bold text-white">Bloquear Resto del Día</p>
+            <p class="text-xs font-bold text-white">Bloquear Todo el Día</p>
             <p class="text-[11px] text-zinc-400">Bloquea horarios libres (respeta reservas)</p>
           </div>
         </div>
@@ -174,10 +179,43 @@
         ? "http://127.0.0.1:8000"
         : "https://barber-saas-ennq.onrender.com");
     const SLUG = "street-legends";
+    const VISTAS_KEY = "sl_alertas_vistas_ids";
 
     let barberoId = null;
     let agendaAbiertaHoy = true;
     let mapaBloqueosPorHora = new Map();
+    let ultimasAlertasBarbero = [];
+
+    function obtenerIdsVistos() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(VISTAS_KEY) || "[]"));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function guardarIdsVistos(setIds) {
+      localStorage.setItem(VISTAS_KEY, JSON.stringify([...setIds]));
+    }
+
+    function actualizarBadgeAlertas(alertas) {
+      const vistos = obtenerIdsVistos();
+      const sinRevisar = (alertas || []).filter(n => !vistos.has(String(n.id)));
+      const badge = document.getElementById("badge-alertas");
+      if (sinRevisar.length > 0) {
+        badge.textContent = String(Math.min(sinRevisar.length, 99));
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function marcarAlertasLeidas() {
+      const vistos = obtenerIdsVistos();
+      ultimasAlertasBarbero.forEach(n => vistos.add(String(n.id)));
+      guardarIdsVistos(vistos);
+      actualizarBadgeAlertas(ultimasAlertasBarbero);
+    }
 
     function mostrarMensaje(idEl, texto, ok = true) {
       const el = document.getElementById(idEl);
@@ -464,27 +502,24 @@
       actualizarMetricas(citas);
       renderAgendaCompleta(citas, bloqueos);
 
-      const alertasBarbero = notifsData.notificaciones || [];
-      const badge = document.getElementById("badge-alertas");
-      const pendientesCount = alertasBarbero.filter(n => n.estado === "pendiente").length || alertasBarbero.length;
-      if (pendientesCount > 0) {
-        badge.textContent = String(Math.min(pendientesCount, 99));
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
+      ultimasAlertasBarbero = notifsData.notificaciones || [];
+      actualizarBadgeAlertas(ultimasAlertasBarbero);
 
       const contNotifs = document.getElementById("lista-notificaciones");
       contNotifs.innerHTML = "";
-      if (alertasBarbero.length === 0) {
+      if (ultimasAlertasBarbero.length === 0) {
         contNotifs.innerHTML = `<p class="text-xs text-zinc-400">Sin alertas para el barbero.</p>`;
       } else {
-        alertasBarbero.forEach(n => {
+        const vistos = obtenerIdsVistos();
+        ultimasAlertasBarbero.forEach(n => {
+          const esNueva = !vistos.has(String(n.id));
           const item = document.createElement("div");
-          item.className = "p-2.5 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
+          item.className = esNueva
+            ? "p-2.5 rounded-xl bg-oro/10 border border-oro/40 text-xs space-y-0.5"
+            : "p-2.5 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
           item.innerHTML = `
             <div class="flex justify-between text-oro font-semibold">
-              <span>[${n.evento}]</span>
+              <span>[${n.evento}] ${esNueva ? "· NUEVA" : ""}</span>
               <span class="text-zinc-400">${n.estado}</span>
             </div>
             <p class="text-zinc-300">${n.mensaje}</p>
