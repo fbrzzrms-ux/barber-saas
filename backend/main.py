@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.4.2"
+    version="0.5.0"
 )
 
 app.add_middleware(
@@ -35,7 +35,7 @@ app.add_middleware(
 ZONA_CHILE = ZoneInfo("America/Santiago")
 HORA_APERTURA = time(10, 0)
 HORA_CIERRE = time(21, 0)
-PASO_MINUTOS = 30
+PASO_MINUTOS = 60
 DURACION_ESTANDAR_MIN = 60
 PRECIO_LIMPIEZA_FACIAL = 12000
 SERVICIO_LIMPIEZA_ID_VIRTUAL = "virtual-limpieza-facial"
@@ -96,17 +96,18 @@ def _hay_cruce(inicio_a: datetime, fin_a: datetime, inicio_b: datetime, fin_b: d
     return inicio_a < fin_b and fin_a > inicio_b
 
 
-def _generar_slots_dia() -> list[str]:
+def _generar_slots_dia(fecha: Optional[date] = None) -> list[str]:
+    dia_base = fecha or date.today()
     slots = []
-    candidato = datetime.combine(date.today(), HORA_APERTURA)
-    cierre = datetime.combine(date.today(), HORA_CIERRE)
-    while candidato < cierre:
+    candidato = datetime.combine(dia_base, HORA_APERTURA)
+    cierre = datetime.combine(dia_base, HORA_CIERRE)
+    while candidato + timedelta(minutes=PASO_MINUTOS) <= cierre:
         slots.append(candidato.strftime("%H:%M"))
         candidato += timedelta(minutes=PASO_MINUTOS)
     return slots
 
 
-def _obtener_rangos_ocupados_fecha(negocio_id: str, barbero_id: str, fecha: date) -> list[tuple[datetime, datetime]]:
+def _obtener_citas_activas_fecha(negocio_id: str, barbero_id: str, fecha: date) -> list[tuple[datetime, datetime]]:
     inicio_dia = datetime.combine(fecha, HORA_APERTURA)
     fin_dia = datetime.combine(fecha, HORA_CIERRE)
 
@@ -119,6 +120,19 @@ def _obtener_rangos_ocupados_fecha(negocio_id: str, barbero_id: str, fecha: date
         .execute()
     )
 
+    citas_ocupadas: list[tuple[datetime, datetime]] = []
+    for c in citas_res.data:
+        c_ini = _parse_dt(c["inicio"])
+        c_fin = _parse_dt(c["fin"])
+        if c_ini.date() == fecha or _hay_cruce(inicio_dia, fin_dia, c_ini, c_fin):
+            citas_ocupadas.append((c_ini, c_fin))
+    return citas_ocupadas
+
+
+def _obtener_bloqueos_fecha(negocio_id: str, barbero_id: str, fecha: date) -> list[tuple[datetime, datetime]]:
+    inicio_dia = datetime.combine(fecha, HORA_APERTURA)
+    fin_dia = datetime.combine(fecha, HORA_CIERRE)
+
     bloqueos_res = (
         supabase.table("bloqueos_horario")
         .select("inicio, fin")
@@ -127,21 +141,13 @@ def _obtener_rangos_ocupados_fecha(negocio_id: str, barbero_id: str, fecha: date
         .execute()
     )
 
-    ocupados: list[tuple[datetime, datetime]] = []
-
-    for c in citas_res.data:
-        c_ini = _parse_dt(c["inicio"])
-        c_fin = _parse_dt(c["fin"])
-        if c_ini.date() == fecha or _hay_cruce(inicio_dia, fin_dia, c_ini, c_fin):
-            ocupados.append((c_ini, c_fin))
-
+    bloqueos_ocupados: list[tuple[datetime, datetime]] = []
     for b in bloqueos_res.data:
         b_ini = _parse_dt(b["inicio"])
         b_fin = _parse_dt(b["fin"])
         if b_ini.date() == fecha or _hay_cruce(inicio_dia, fin_dia, b_ini, b_fin):
-            ocupados.append((b_ini, b_fin))
-
-    return ocupados
+            bloqueos_ocupados.append((b_ini, b_fin))
+    return bloqueos_ocupados
 
 
 def _normalizar_servicios(negocio_id: str, servicios_db: list) -> list:
@@ -288,11 +294,14 @@ def obtener_disponibilidad(
     negocio_id = negocio["id"]
 
     servicio = _resolver_servicio(negocio_id, servicio_id)
-    duracion_min = servicio["duracion_min"]
+    duracion_min = DURACION_ESTANDAR_MIN
 
     inicio_dia = datetime.combine(fecha, HORA_APERTURA)
     fin_dia = datetime.combine(fecha, HORA_CIERRE)
-    ocupados = _obtener_rangos_ocupados_fecha(negocio_id, barbero_id, fecha)
+
+    citas_ocupadas = _obtener_citas_activas_fecha(negocio_id, barbero_id, fecha)
+    bloqueos_ocupados = _obtener_bloqueos_fecha(negocio_id, barbero_id, fecha)
+    ocupados = citas_ocupadas + bloqueos_ocupados
 
     slots_disponibles = []
     candidato = inicio_dia
@@ -304,12 +313,29 @@ def obtener_disponibilidad(
             slots_disponibles.append(candidato.strftime("%H:%M"))
         candidato += timedelta(minutes=PASO_MINUTOS)
 
+    slots_totales = _generar_slots_dia(fecha)
+    bloques_sin_cita_bloqueados = 0
+    for s in slots_totales:
+        h, m = map(int, s.split(":"))
+        s_ini = datetime.combine(fecha, time(h, m))
+        s_fin = s_ini + timedelta(minutes=PASO_MINUTOS)
+        tiene_cita = any(_hay_cruce(s_ini, s_fin, c_ini, c_fin) for c_ini, c_fin in citas_ocupadas)
+        tiene_bloqueo = any(_hay_cruce(s_ini, s_fin, b_ini, b_fin) for b_ini, b_fin in bloqueos_ocupados)
+        if not tiene_cita and tiene_bloqueo:
+            bloques_sin_cita_bloqueados += 1
+
+    sin_atencion_hoy = (
+        len(slots_disponibles) == 0
+        and bloques_sin_cita_bloqueados > 0
+    )
+
     return {
         "negocio": negocio["nombre"],
         "fecha": fecha.isoformat(),
         "servicio": servicio["nombre"],
         "duracion_min": duracion_min,
-        "horarios_disponibles": slots_disponibles
+        "horarios_disponibles": slots_disponibles,
+        "sin_atencion_hoy": sin_atencion_hoy
     }
 
 
@@ -411,26 +437,29 @@ def bloquear_resto_dia(payload: BloquearDiaRequest):
     negocio = _obtener_negocio_por_slug(payload.negocio_slug)
     negocio_id = negocio["id"]
 
-    inicio_dia = datetime.combine(payload.fecha, HORA_APERTURA)
-    fin_dia = datetime.combine(payload.fecha, HORA_CIERRE)
-
-    ocupados = _obtener_rangos_ocupados_fecha(negocio_id, payload.barbero_id, payload.fecha)
+    citas_ocupadas = _obtener_citas_activas_fecha(negocio_id, payload.barbero_id, payload.fecha)
+    bloqueos_ocupados = _obtener_bloqueos_fecha(negocio_id, payload.barbero_id, payload.fecha)
 
     nuevos_bloqueos = []
-    candidato = inicio_dia
-    while candidato + timedelta(minutes=PASO_MINUTOS) <= fin_dia:
-        fin_slot = candidato + timedelta(minutes=PASO_MINUTOS)
-        chocando = any(_hay_cruce(candidato, fin_slot, occ_ini, occ_fin) for occ_ini, occ_fin in ocupados)
-        if not chocando:
+    for hora_str in _generar_slots_dia(payload.fecha):
+        h, m = map(int, hora_str.split(":"))
+        slot_ini = datetime.combine(payload.fecha, time(h, m))
+        slot_fin = slot_ini + timedelta(minutes=PASO_MINUTOS)
+
+        tiene_cita = any(_hay_cruce(slot_ini, slot_fin, c_ini, c_fin) for c_ini, c_fin in citas_ocupadas)
+        if tiene_cita:
+            continue
+
+        ya_bloqueado = any(_hay_cruce(slot_ini, slot_fin, b_ini, b_fin) for b_ini, b_fin in bloqueos_ocupados)
+        if not ya_bloqueado:
             nuevos_bloqueos.append({
                 "negocio_id": negocio_id,
                 "barbero_id": payload.barbero_id,
-                "inicio": candidato.isoformat(),
-                "fin": fin_slot.isoformat(),
+                "inicio": slot_ini.isoformat(),
+                "fin": slot_fin.isoformat(),
                 "motivo": payload.motivo or "Agenda bloqueada por hoy"
             })
-            ocupados.append((candidato, fin_slot))
-        candidato += timedelta(minutes=PASO_MINUTOS)
+            bloqueos_ocupados.append((slot_ini, slot_fin))
 
     insertados = []
     if nuevos_bloqueos:
@@ -438,9 +467,10 @@ def bloquear_resto_dia(payload: BloquearDiaRequest):
         insertados = res.data or []
 
     return {
-        "mensaje": "Bloques libres del día bloqueados",
+        "mensaje": "Día bloqueado (se respetaron las reservas agendadas)",
         "fecha": payload.fecha.isoformat(),
-        "bloqueados": len(insertados)
+        "bloqueados": len(insertados),
+        "dia_bloqueado_completo": True
     }
 
 
@@ -465,33 +495,20 @@ def crear_cita(payload: CrearCitaRequest):
         if payload.inicio.tzinfo
         else payload.inicio
     )
-    fin_dt = inicio_dt + timedelta(minutes=servicio["duracion_min"])
+    fin_dt = inicio_dt + timedelta(minutes=DURACION_ESTANDAR_MIN)
 
     if inicio_dt.time() < HORA_APERTURA or fin_dt.time() > HORA_CIERRE:
         raise HTTPException(status_code=400, detail="La cita está fuera del horario de atención (10:00 - 21:00)")
 
-    citas_existentes = (
-        supabase.table("citas")
-        .select("inicio, fin")
-        .eq("negocio_id", negocio_id)
-        .eq("barbero_id", payload.barbero_id)
-        .in_("estado", ["confirmada", "completada"])
-        .execute()
-    )
-    for c in citas_existentes.data:
-        if _hay_cruce(inicio_dt, fin_dt, _parse_dt(c["inicio"]), _parse_dt(c["fin"])):
+    citas_existentes = _obtener_citas_activas_fecha(negocio_id, payload.barbero_id, inicio_dt.date())
+    for c_ini, c_fin in citas_existentes:
+        if _hay_cruce(inicio_dt, fin_dt, c_ini, c_fin):
             raise HTTPException(status_code=409, detail="Ese bloque horario ya está ocupado")
 
-    bloqueos_existentes = (
-        supabase.table("bloqueos_horario")
-        .select("inicio, fin")
-        .eq("negocio_id", negocio_id)
-        .eq("barbero_id", payload.barbero_id)
-        .execute()
-    )
-    for b in bloqueos_existentes.data:
-        if _hay_cruce(inicio_dt, fin_dt, _parse_dt(b["inicio"]), _parse_dt(b["fin"])):
-            raise HTTPException(status_code=409, detail="Ese bloque horario está bloqueado por el barbero")
+    bloqueos_existentes = _obtener_bloqueos_fecha(negocio_id, payload.barbero_id, inicio_dt.date())
+    for b_ini, b_fin in bloqueos_existentes:
+        if _hay_cruce(inicio_dt, fin_dt, b_ini, b_fin):
+            raise HTTPException(status_code=409, detail="El barbero no está atendiendo en ese bloque horario")
 
     cliente_id = None
     es_corte_gratis = False
