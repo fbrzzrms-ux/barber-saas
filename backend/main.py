@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.5.0"
+    version="0.5.1"
 )
 
 app.add_middleware(
@@ -37,6 +37,7 @@ HORA_APERTURA = time(10, 0)
 HORA_CIERRE = time(21, 0)
 PASO_MINUTOS = 60
 DURACION_ESTANDAR_MIN = 60
+MARGEN_ANTICIPACION_MIN = 15
 PRECIO_LIMPIEZA_FACIAL = 12000
 SERVICIO_LIMPIEZA_ID_VIRTUAL = "virtual-limpieza-facial"
 
@@ -226,7 +227,7 @@ def _registrar_notificacion(
     cita_id: Optional[str],
     destinatario_rol: Literal["barbero", "cliente"],
     destinatario_contacto: Optional[str],
-    evento: Literal["nueva_reserva", "recordatorio_1h", "cancelacion", "fade_14_dias"],
+    evento: Literal["nueva_reserva", "reserva_urgente", "recordatorio_1h", "cancelacion", "fade_14_dias"],
     mensaje: str,
     programada_para: Optional[datetime] = None,
     estado: Literal["pendiente", "enviada"] = "pendiente"
@@ -296,6 +297,19 @@ def obtener_disponibilidad(
     servicio = _resolver_servicio(negocio_id, servicio_id)
     duracion_min = DURACION_ESTANDAR_MIN
 
+    ahora = _ahora_chile()
+    if fecha < ahora.date():
+        return {
+            "negocio": negocio["nombre"],
+            "fecha": fecha.isoformat(),
+            "servicio": servicio["nombre"],
+            "duracion_min": duracion_min,
+            "horarios_disponibles": [],
+            "sin_atencion_hoy": False,
+            "fecha_pasada": True,
+            "mensaje_guia": "Horario inválido: esa fecha ya pasó. Elige una hora de la fecha actual o de un día próximo."
+        }
+
     inicio_dia = datetime.combine(fecha, HORA_APERTURA)
     fin_dia = datetime.combine(fecha, HORA_CIERRE)
 
@@ -308,8 +322,9 @@ def obtener_disponibilidad(
 
     while candidato + timedelta(minutes=duracion_min) <= fin_dia:
         fin_candidato = candidato + timedelta(minutes=duracion_min)
+        ya_paso = (fecha == ahora.date() and candidato <= ahora)
         chocando = any(_hay_cruce(candidato, fin_candidato, occ_ini, occ_fin) for occ_ini, occ_fin in ocupados)
-        if not chocando:
+        if not ya_paso and not chocando:
             slots_disponibles.append(candidato.strftime("%H:%M"))
         candidato += timedelta(minutes=PASO_MINUTOS)
 
@@ -335,7 +350,8 @@ def obtener_disponibilidad(
         "servicio": servicio["nombre"],
         "duracion_min": duracion_min,
         "horarios_disponibles": slots_disponibles,
-        "sin_atencion_hoy": sin_atencion_hoy
+        "sin_atencion_hoy": sin_atencion_hoy,
+        "fecha_pasada": False
     }
 
 
@@ -497,6 +513,15 @@ def crear_cita(payload: CrearCitaRequest):
     )
     fin_dt = inicio_dt + timedelta(minutes=DURACION_ESTANDAR_MIN)
 
+    ahora = _ahora_chile()
+    if inicio_dt <= ahora:
+        raise HTTPException(
+            status_code=400,
+            detail="Horario inválido: esa fecha u hora ya pasó. Elige una hora disponible de la fecha actual o posterior."
+        )
+
+    es_reserva_urgente = (inicio_dt - ahora) <= timedelta(minutes=MARGEN_ANTICIPACION_MIN)
+
     if inicio_dt.time() < HORA_APERTURA or fin_dt.time() > HORA_CIERRE:
         raise HTTPException(status_code=400, detail="La cita está fuera del horario de atención (10:00 - 21:00)")
 
@@ -576,13 +601,17 @@ def crear_cita(payload: CrearCitaRequest):
         mensaje=f"Reserva confirmada en {negocio['nombre']} con {nombre_barbero} para {hora_str} ({servicio['nombre']}).",
         estado="enviada"
     )
+
+    evento_barbero = "reserva_urgente" if es_reserva_urgente else "nueva_reserva"
+    prefijo_urgente = "URGENTE (próximos 15 min) · " if es_reserva_urgente else ""
+
     notif_barbero = _registrar_notificacion(
         negocio_id=negocio_id,
         cita_id=cita["id"],
         destinatario_rol="barbero",
         destinatario_contacto=nombre_barbero,
-        evento="nueva_reserva",
-        mensaje=f"Nueva cita ({payload.canal}) para {hora_str}: {payload.cliente_nombre} - {servicio['nombre']}.",
+        evento=evento_barbero,
+        mensaje=f"{prefijo_urgente}Nueva cita ({payload.canal}) para {hora_str}: {payload.cliente_nombre} - {servicio['nombre']}.",
         estado="enviada"
     )
 
@@ -610,6 +639,7 @@ def crear_cita(payload: CrearCitaRequest):
     return {
         "mensaje": "Cita agendada con éxito",
         "es_corte_gratis": es_corte_gratis,
+        "reserva_urgente": es_reserva_urgente,
         "precio_clp": precio_a_cobrar,
         "cita": cita,
         "notificaciones_generadas": [notif_cliente, notif_barbero]
