@@ -90,6 +90,12 @@
           <span id="contador-horas" class="text-xs font-bold text-oro"></span>
         </div>
 
+        <div id="contenedor-selector-barbero" class="hidden">
+          <label for="select-barbero" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Barbero</label>
+          <select id="select-barbero" onchange="cambiarBarbero()"
+            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition"></select>
+        </div>
+
         <div>
           <label for="fecha-cita" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Fecha</label>
           <input id="fecha-cita" type="date" onchange="cargarDisponibilidad()"
@@ -167,6 +173,7 @@
     const SLUG = "street-legends";
 
     let etapaActual = 1;
+    let barberosDisponibles = [];
     let barberoId = null;
     let nombreBarbero = "Randy";
     let servicioSeleccionado = null;
@@ -212,12 +219,24 @@
       }
 
       if (fecha && horaSeleccionada) {
-        horEl.textContent = `${fecha} a las ${horaSeleccionada}`;
+        horEl.textContent = `${fecha} a las ${horaSeleccionada} · ${nombreBarbero}`;
       } else if (fecha) {
-        horEl.textContent = `${fecha} · Sin hora seleccionada`;
+        horEl.textContent = `${fecha} · ${nombreBarbero} · Sin hora seleccionada`;
       } else {
         horEl.textContent = "Sin fecha u hora seleccionada";
       }
+    }
+
+    function cambiarBarbero() {
+      const sel = document.getElementById("select-barbero");
+      const elegido = barberosDisponibles.find(b => String(b.id) === String(sel.value));
+      if (elegido) {
+        barberoId = elegido.id;
+        nombreBarbero = elegido.nombre || "Barbero";
+        document.getElementById("subtitulo-barbero").textContent = `Barbero: ${nombreBarbero} · 10:00 – 21:00`;
+      }
+      actualizarResumen();
+      cargarDisponibilidad();
     }
 
     function irEtapa(num) {
@@ -268,7 +287,9 @@
 
     async function iniciar() {
       const hoyChile = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
-      document.getElementById("fecha-cita").value = hoyChile;
+      const inputFecha = document.getElementById("fecha-cita");
+      inputFecha.value = hoyChile;
+      inputFecha.min = hoyChile;
 
       const res = await fetch(`${API_URL}/negocio/${SLUG}/info`);
       const data = await res.json();
@@ -282,10 +303,26 @@
         : nombreNegocio.slice(0, 2).toUpperCase();
       document.getElementById("logo-iniciales").textContent = iniciales || "SL";
 
-      if (data.barberos && data.barberos.length > 0) {
-        barberoId = data.barberos[0].id;
-        nombreBarbero = data.barberos[0].nombre || "Randy";
+      barberosDisponibles = data.barberos || [];
+      if (barberosDisponibles.length > 0) {
+        barberoId = barberosDisponibles[0].id;
+        nombreBarbero = barberosDisponibles[0].nombre || "Randy";
         document.getElementById("subtitulo-barbero").textContent = `Barbero: ${nombreBarbero} · 10:00 – 21:00`;
+
+        const contBarbero = document.getElementById("contenedor-selector-barbero");
+        const selectBarbero = document.getElementById("select-barbero");
+        if (barberosDisponibles.length > 1) {
+          selectBarbero.innerHTML = "";
+          barberosDisponibles.forEach(b => {
+            const opt = document.createElement("option");
+            opt.value = b.id;
+            opt.textContent = b.nombre || "Barbero";
+            selectBarbero.appendChild(opt);
+          });
+          contBarbero.classList.remove("hidden");
+        } else {
+          contBarbero.classList.add("hidden");
+        }
       }
 
       const cont = document.getElementById("lista-servicios");
@@ -334,11 +371,21 @@
       contHoras.innerHTML = "";
       contador.textContent = horas.length ? `${horas.length} libres` : "0 libres";
 
+      if (data.fecha_pasada) {
+        contHoras.innerHTML = `<span class="text-xs text-zinc-400 p-2">Fecha anterior a hoy · Sin bloques disponibles.</span>`;
+        mostrarMensaje(
+          "msg-cliente",
+          data.mensaje_guia || "Horario inválido: esa fecha ya pasó. Elige una hora de la fecha actual o de un día próximo.",
+          "aviso"
+        );
+        return;
+      }
+
       if (data.sin_atencion_hoy) {
         contHoras.innerHTML = `<span class="text-xs text-amber-200/90 p-2">Agenda cerrada por hoy · Sin bloques disponibles.</span>`;
         mostrarMensaje(
           "msg-cliente",
-          `💈 ${nombreBarbero} no estará atendiendo este día (${fecha}) en Street Legends.\nElige otra fecha en el calendario para agendar tu turno.`,
+          `💈 ${nombreBarbero} no estará atendiendo este día (${fecha}) en ${document.getElementById("titulo-negocio").textContent}.\nElige otra fecha en el calendario para agendar tu turno.`,
           "aviso"
         );
         return;
@@ -397,13 +444,17 @@
         ? data.cita.inicio.slice(11, 16)
         : horaSeleccionada;
 
+      const notaUrgente = data.reserva_urgente
+        ? " Se envió alerta urgente al barbero por la cercanía del turno."
+        : "";
+
       horaSeleccionada = null;
       document.getElementById("cliente-nombre").value = "";
       document.getElementById("cliente-contacto").value = "";
       irEtapa(1);
       mostrarMensaje(
         "msg-cliente",
-        `Cita agendada para ${nombre} a las ${horaConfirmada}. Aviso de reserva y recordatorio -1h programados.`,
+        `Cita agendada para ${nombre} a las ${horaConfirmada}.${notaUrgente} Aviso de reserva y recordatorio -1h programados.`,
         "ok"
       );
     }
