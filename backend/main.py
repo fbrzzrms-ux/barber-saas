@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.5.1"
+    version="0.6.0"
 )
 
 app.add_middleware(
@@ -230,7 +230,8 @@ def _registrar_notificacion(
     evento: Literal["nueva_reserva", "reserva_urgente", "recordatorio_1h", "cancelacion", "fade_14_dias"],
     mensaje: str,
     programada_para: Optional[datetime] = None,
-    estado: Literal["pendiente", "enviada"] = "pendiente"
+    estado: Literal["pendiente", "enviada"] = "pendiente",
+    canal_destino: Literal["instagram_bot", "whatsapp_barbero"] = "instagram_bot"
 ) -> dict:
     prog = (programada_para or _ahora_chile()).isoformat()
     res = (
@@ -247,7 +248,9 @@ def _registrar_notificacion(
         })
         .execute()
     )
-    return res.data[0]
+    row = dict(res.data[0])
+    row["canal_destino"] = canal_destino
+    return row
 
 
 @app.get("/")
@@ -450,6 +453,7 @@ def crear_bloqueo(payload: CrearBloqueoRequest):
 
 @app.post("/bloqueos/dia-completo")
 def bloquear_resto_dia(payload: BloquearDiaRequest):
+    # Bloquea todos los horarios libres del día respetando únicamente las citas ya agendadas.
     negocio = _obtener_negocio_por_slug(payload.negocio_slug)
     negocio_id = negocio["id"]
 
@@ -504,7 +508,14 @@ def crear_cita(payload: CrearCitaRequest):
     servicio = _resolver_servicio(negocio_id, payload.servicio_id)
 
     barb_res = supabase.table("barberos").select("*").eq("id", payload.barbero_id).eq("negocio_id", negocio_id).execute()
-    nombre_barbero = barb_res.data[0]["nombre"] if barb_res.data else "Barbero"
+    barbero_data = barb_res.data[0] if barb_res.data else {}
+    nombre_barbero = barbero_data.get("nombre") or "Barbero"
+    contacto_whatsapp_barbero = (
+        barbero_data.get("telefono")
+        or barbero_data.get("whatsapp")
+        or negocio.get("telefono")
+        or nombre_barbero
+    )
 
     inicio_dt = (
         payload.inicio.astimezone(ZONA_CHILE).replace(tzinfo=None)
@@ -598,8 +609,9 @@ def crear_cita(payload: CrearCitaRequest):
         destinatario_rol="cliente",
         destinatario_contacto=payload.cliente_contacto,
         evento="nueva_reserva",
-        mensaje=f"Reserva confirmada en {negocio['nombre']} con {nombre_barbero} para {hora_str} ({servicio['nombre']}).",
-        estado="enviada"
+        mensaje=f"[IG Bot] Reserva confirmada en {negocio['nombre']} con {nombre_barbero} para {hora_str} ({servicio['nombre']}).",
+        estado="enviada",
+        canal_destino="instagram_bot"
     )
 
     evento_barbero = "reserva_urgente" if es_reserva_urgente else "nueva_reserva"
@@ -609,10 +621,11 @@ def crear_cita(payload: CrearCitaRequest):
         negocio_id=negocio_id,
         cita_id=cita["id"],
         destinatario_rol="barbero",
-        destinatario_contacto=nombre_barbero,
+        destinatario_contacto=contacto_whatsapp_barbero,
         evento=evento_barbero,
-        mensaje=f"{prefijo_urgente}Nueva cita ({payload.canal}) para {hora_str}: {payload.cliente_nombre} - {servicio['nombre']}.",
-        estado="enviada"
+        mensaje=f"[WhatsApp] {prefijo_urgente}Nueva cita ({payload.canal}) para {hora_str}: {payload.cliente_nombre} - {servicio['nombre']}.",
+        estado="enviada",
+        canal_destino="whatsapp_barbero"
     )
 
     _registrar_notificacion(
@@ -621,19 +634,21 @@ def crear_cita(payload: CrearCitaRequest):
         destinatario_rol="cliente",
         destinatario_contacto=payload.cliente_contacto,
         evento="recordatorio_1h",
-        mensaje=f"Recordatorio: en 1 hora ({inicio_dt.strftime('%H:%M')}) es tu cita con {nombre_barbero} en {negocio['nombre']}.",
+        mensaje=f"[IG Bot] Recordatorio: en 1 hora ({inicio_dt.strftime('%H:%M')}) es tu cita con {nombre_barbero} en {negocio['nombre']}.",
         programada_para=aviso_1h,
-        estado="pendiente"
+        estado="pendiente",
+        canal_destino="instagram_bot"
     )
     _registrar_notificacion(
         negocio_id=negocio_id,
         cita_id=cita["id"],
         destinatario_rol="barbero",
-        destinatario_contacto=nombre_barbero,
+        destinatario_contacto=contacto_whatsapp_barbero,
         evento="recordatorio_1h",
-        mensaje=f"Recordatorio: en 1 hora ({inicio_dt.strftime('%H:%M')}) tienes cita con {payload.cliente_nombre} ({servicio['nombre']}).",
+        mensaje=f"[WhatsApp] Recordatorio: en 1 hora ({inicio_dt.strftime('%H:%M')}) tienes cita con {payload.cliente_nombre} ({servicio['nombre']}).",
         programada_para=aviso_1h,
-        estado="pendiente"
+        estado="pendiente",
+        canal_destino="whatsapp_barbero"
     )
 
     return {
@@ -659,10 +674,18 @@ def cancelar_cita(cita_id: str, payload: CancelarCitaRequest = CancelarCitaReque
     supabase.table("citas").update({"estado": "cancelada"}).eq("id", cita_id).execute()
 
     neg_res = supabase.table("negocios").select("*").eq("id", cita["negocio_id"]).execute()
-    nombre_negocio = neg_res.data[0]["nombre"] if neg_res.data else "Barbería"
+    neg_data = neg_res.data[0] if neg_res.data else {}
+    nombre_negocio = neg_data.get("nombre") or "Barbería"
 
     barb_res = supabase.table("barberos").select("*").eq("id", cita["barbero_id"]).execute()
-    nombre_barbero = barb_res.data[0]["nombre"] if barb_res.data else "Barbero"
+    barb_data = barb_res.data[0] if barb_res.data else {}
+    nombre_barbero = barb_data.get("nombre") or "Barbero"
+    contacto_whatsapp_barbero = (
+        barb_data.get("telefono")
+        or barb_data.get("whatsapp")
+        or neg_data.get("telefono")
+        or nombre_barbero
+    )
 
     hora_str = _parse_dt(cita["inicio"]).strftime("%Y-%m-%d %H:%M")
     detalle_motivo = f" Motivo: {payload.motivo}" if payload.motivo else ""
@@ -673,17 +696,19 @@ def cancelar_cita(cita_id: str, payload: CancelarCitaRequest = CancelarCitaReque
         destinatario_rol="cliente",
         destinatario_contacto=cita.get("cliente_contacto"),
         evento="cancelacion",
-        mensaje=f"Tu cita del {hora_str} en {nombre_negocio} fue cancelada.{detalle_motivo}",
-        estado="enviada"
+        mensaje=f"[IG Bot] Tu cita del {hora_str} en {nombre_negocio} fue cancelada.{detalle_motivo}",
+        estado="enviada",
+        canal_destino="instagram_bot"
     )
     n_barb = _registrar_notificacion(
         negocio_id=cita["negocio_id"],
         cita_id=cita_id,
         destinatario_rol="barbero",
-        destinatario_contacto=nombre_barbero,
+        destinatario_contacto=contacto_whatsapp_barbero,
         evento="cancelacion",
-        mensaje=f"Cita cancelada del {hora_str} ({cita.get('cliente_nombre')}). El horario quedó libre.{detalle_motivo}",
-        estado="enviada"
+        mensaje=f"[WhatsApp] Cita cancelada del {hora_str} ({cita.get('cliente_nombre')}). El horario quedó libre.{detalle_motivo}",
+        estado="enviada",
+        canal_destino="whatsapp_barbero"
     )
 
     return {
@@ -776,6 +801,8 @@ def listar_notificaciones(
         .execute()
         .data
     )
+    for n in notifs:
+        n["canal_destino"] = "whatsapp_barbero" if n.get("destinatario_rol") == "barbero" else "instagram_bot"
     return {"notificaciones": notifs}
 
 
@@ -836,7 +863,7 @@ def listar_retencion_pendientes(slug: str = Query(...)):
             else f"Llevas {pts}/{meta_puntos} pts (te faltan {faltan} para tu corte gratis)."
         )
         mensaje_sugerido = (
-            f"¡Qué tal {c['nombre']}! Ya pasó {lapso_texto} desde tu último corte en {negocio['nombre']}. "
+            f"[IG Bot] ¡Qué tal {c['nombre']}! Ya pasó {lapso_texto} desde tu último corte en {negocio['nombre']}. "
             f"¿Te agendamos repaso de fade con Randy? {texto_premio}"
         )
         pendientes.append({
@@ -870,7 +897,8 @@ def procesar_avisos_retencion(slug: str = Query(...)):
             destinatario_contacto=cli.get("telefono") or cli["nombre"],
             evento="fade_14_dias",
             mensaje=cli["mensaje_sugerido"],
-            estado="enviada"
+            estado="enviada",
+            canal_destino="instagram_bot"
         )
         supabase.table("clientes").update({
             "recordatorio_fade_enviado": True
