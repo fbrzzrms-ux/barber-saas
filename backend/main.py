@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.6.0"
+    version="0.6.1"
 )
 
 app.add_middleware(
@@ -83,6 +83,19 @@ def _obtener_negocio_por_slug(slug: str) -> dict:
     res = supabase.table("negocios").select("*").eq("slug", slug).eq("activo", True).execute()
     if not res.data:
         raise HTTPException(status_code=404, detail="Barbería no encontrada")
+    return res.data[0]
+
+
+def _obtener_barbero_negocio(negocio_id: str, barbero_id: str) -> dict:
+    res = (
+        supabase.table("barberos")
+        .select("*")
+        .eq("id", barbero_id)
+        .eq("negocio_id", negocio_id)
+        .execute()
+    )
+    if not res.data:
+        raise HTTPException(status_code=404, detail="Barbero no encontrado en este negocio")
     return res.data[0]
 
 
@@ -425,6 +438,7 @@ def listar_bloqueos_dia(
 def crear_bloqueo(payload: CrearBloqueoRequest):
     negocio = _obtener_negocio_por_slug(payload.negocio_slug)
     negocio_id = negocio["id"]
+    _obtener_barbero_negocio(negocio_id, payload.barbero_id)
 
     inicio_dt = (
         payload.inicio.astimezone(ZONA_CHILE).replace(tzinfo=None)
@@ -456,6 +470,7 @@ def bloquear_resto_dia(payload: BloquearDiaRequest):
     # Bloquea todos los horarios libres del día respetando únicamente las citas ya agendadas.
     negocio = _obtener_negocio_por_slug(payload.negocio_slug)
     negocio_id = negocio["id"]
+    _obtener_barbero_negocio(negocio_id, payload.barbero_id)
 
     citas_ocupadas = _obtener_citas_activas_fecha(negocio_id, payload.barbero_id, payload.fecha)
     bloqueos_ocupados = _obtener_bloqueos_fecha(negocio_id, payload.barbero_id, payload.fecha)
@@ -506,9 +521,7 @@ def crear_cita(payload: CrearCitaRequest):
     negocio_id = negocio["id"]
 
     servicio = _resolver_servicio(negocio_id, payload.servicio_id)
-
-    barb_res = supabase.table("barberos").select("*").eq("id", payload.barbero_id).eq("negocio_id", negocio_id).execute()
-    barbero_data = barb_res.data[0] if barb_res.data else {}
+    barbero_data = _obtener_barbero_negocio(negocio_id, payload.barbero_id)
     nombre_barbero = barbero_data.get("nombre") or "Barbero"
     contacto_whatsapp_barbero = (
         barbero_data.get("telefono")
