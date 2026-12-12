@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Randy · Street Legends Barber Home Studio</title>
+  <title>Panel Barbero · Street Legends Barber Home Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -24,7 +24,7 @@
 <body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
   <div class="max-w-3xl mx-auto px-4 py-6 space-y-5 relative">
     <!-- HEADER IDENTIDAD DEL ESTUDIO -->
-    <header class="bg-tarjeta border border-borde rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+    <header class="bg-gradient-to-br from-tarjeta via-tarjeta to-oro/10 border border-oro/25 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-xl">
       <div class="flex items-center gap-3.5">
         <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0">
           <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
@@ -32,7 +32,7 @@
         </div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <h1 id="saludo-barbero" class="text-base sm:text-lg font-black text-white tracking-tight">Hola, Randy</h1>
+            <h1 id="saludo-barbero" class="text-base sm:text-lg font-black text-white tracking-tight">Hola, Barbero</h1>
             <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-800/70">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
               Agenda en vivo
@@ -43,7 +43,7 @@
       </div>
 
       <button onclick="toggleAlertas()" type="button" title="Alertas del barbero"
-        class="relative w-11 h-11 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde flex items-center justify-center text-base transition cursor-pointer">
+        class="relative w-11 h-11 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde flex items-center justify-center text-base transition cursor-pointer shrink-0">
         🔔
         <span id="badge-alertas"
           class="hidden -top-1.5 -right-1.5 absolute min-w-5 h-5 px-1 rounded-full bg-oro text-black text-[10px] font-black flex items-center justify-center">
@@ -57,7 +57,7 @@
       class="hidden bg-tarjeta border border-oro/40 rounded-2xl p-4 space-y-3 shadow-2xl">
       <div class="flex items-center justify-between gap-2 border-b border-borde pb-2">
         <div>
-          <h2 id="titulo-panel-alertas" class="text-xs font-extrabold uppercase tracking-wider text-oro">Alertas para Randy</h2>
+          <h2 id="titulo-panel-alertas" class="text-xs font-extrabold uppercase tracking-wider text-oro">Alertas para Barbero</h2>
           <p class="text-[11px] text-zinc-400">Avisos dirigidos al barbero</p>
         </div>
         <div class="flex items-center gap-3">
@@ -108,7 +108,7 @@
     <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div class="bg-tarjeta border border-borde rounded-2xl p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-oro/15 border border-oro/40 text-oro flex items-center justify-center text-sm font-bold">
+          <div class="w-9 h-9 rounded-xl bg-oro/15 border border-oro/40 text-oro flex items-center justify-center text-sm font-bold shrink-0">
             ⚡
           </div>
           <div>
@@ -117,15 +117,15 @@
           </div>
         </div>
         <button id="btn-toggle-agenda" onclick="toggleAgendaAbierta()" type="button" aria-pressed="true"
-          class="w-11 h-6 rounded-full bg-oro p-0.5 transition flex items-center justify-end cursor-pointer">
+          class="w-11 h-6 rounded-full bg-oro p-0.5 transition flex items-center justify-end cursor-pointer shrink-0">
           <span id="dot-toggle-agenda" class="w-5 h-5 rounded-full bg-black transition"></span>
         </button>
       </div>
 
-      <button onclick="bloquearDiaCompletoEnBD()" type="button"
-        class="bg-tarjeta hover:bg-zinc-900/90 border border-borde rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition cursor-pointer">
+      <button id="btn-bloquear-dia-card" onclick="bloquearDiaCompletoEnBD()" type="button"
+        class="bg-tarjeta hover:bg-zinc-900/90 disabled:opacity-60 border border-borde hover:border-oro/40 rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition cursor-pointer">
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 text-oro flex items-center justify-center text-sm font-bold">
+          <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-zinc-700 text-oro flex items-center justify-center text-sm font-bold shrink-0">
             🔒
           </div>
           <div>
@@ -142,7 +142,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-borde">
         <div>
           <h2 class="text-sm font-extrabold text-white">Agenda del día</h2>
-          <p id="texto-bloques-libres" class="text-[11px] text-zinc-400">0 bloques disponibles</p>
+          <p id="texto-bloques-libres" class="text-[11px] text-zinc-400">0 bloques disponibles (1h)</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-1.5">
@@ -150,16 +150,16 @@
             class="hidden bg-oscuro border border-borde rounded-lg px-2 py-1 text-[11px] text-white"></select>
           <input id="fecha-agenda" type="date" onchange="cargarAgendaYNotifs()"
             class="bg-oscuro border border-borde rounded-lg px-2 py-1 text-[11px] text-white" />
-          <button onclick="bloquearDiaCompletoEnBD()" type="button"
-            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-[11px] font-semibold text-zinc-200 transition cursor-pointer">
+          <button id="btn-bloquear-dia-toolbar" onclick="bloquearDiaCompletoEnBD()" type="button"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-60 border border-borde text-[11px] font-semibold text-zinc-200 transition cursor-pointer">
             Bloquear día
           </button>
-          <button onclick="procesarRecordatorios1h()" type="button"
-            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-borde text-[11px] font-semibold text-oro transition cursor-pointer">
+          <button id="btn-avisos-1h" onclick="procesarRecordatorios1h()" type="button"
+            class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 disabled:opacity-60 border border-borde text-[11px] font-semibold text-oro transition cursor-pointer">
             Avisos -1h
           </button>
-          <button onclick="procesarRetencionSemanal()" type="button"
-            class="px-2.5 py-1 rounded-lg bg-oro/15 hover:bg-oro/25 border border-oro/40 text-[11px] font-semibold text-oro transition cursor-pointer">
+          <button id="btn-repaso-7d" onclick="procesarRetencionSemanal()" type="button"
+            class="px-2.5 py-1 rounded-lg bg-oro/15 hover:bg-oro/25 disabled:opacity-60 border border-oro/40 text-[11px] font-semibold text-oro transition cursor-pointer">
             Repaso 7d
           </button>
         </div>
@@ -185,7 +185,7 @@
 
     let barberosPanel = [];
     let barberoId = null;
-    let nombreBarberoActivo = "Randy";
+    let nombreBarberoActivo = "Barbero";
     let agendaAbiertaHoy = true;
     let mapaBloqueosPorHora = new Map();
     let ultimasAlertasBarbero = [];
@@ -239,7 +239,7 @@
       const elegido = barberosPanel.find(b => String(b.id) === String(sel.value));
       if (elegido) {
         barberoId = elegido.id;
-        nombreBarberoActivo = elegido.nombre || "Randy";
+        nombreBarberoActivo = elegido.nombre || "Barbero";
         document.getElementById("saludo-barbero").textContent = `Hola, ${nombreBarberoActivo}`;
         document.getElementById("titulo-panel-alertas").textContent = `Alertas para ${nombreBarberoActivo}`;
       }
@@ -254,41 +254,55 @@
 
       btn.setAttribute("aria-pressed", String(agendaAbiertaHoy));
       if (agendaAbiertaHoy) {
-        btn.className = "w-11 h-6 rounded-full bg-oro p-0.5 transition flex items-center justify-end cursor-pointer";
+        btn.className = "w-11 h-6 rounded-full bg-oro p-0.5 transition flex items-center justify-end cursor-pointer shrink-0";
         dot.className = "w-5 h-5 rounded-full bg-black transition";
         titulo.textContent = "Agenda Abierta Hoy";
       } else {
-        btn.className = "w-11 h-6 rounded-full bg-zinc-700 p-0.5 transition flex items-center justify-start cursor-pointer";
+        btn.className = "w-11 h-6 rounded-full bg-zinc-700 p-0.5 transition flex items-center justify-start cursor-pointer shrink-0";
         dot.className = "w-5 h-5 rounded-full bg-zinc-300 transition";
         titulo.textContent = "Agenda Pausada Hoy";
       }
       cargarAgendaYNotifs();
     }
 
+    function setBotonesBloqueoOcupados(ocupado) {
+      ["btn-bloquear-dia-card", "btn-bloquear-dia-toolbar"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = ocupado;
+      });
+    }
+
     async function bloquearDiaCompletoEnBD() {
       const fecha = document.getElementById("fecha-agenda").value;
       if (!barberoId || !fecha) return;
 
-      const res = await fetch(`${API_URL}/bloqueos/dia-completo`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          negocio_slug: SLUG,
-          barbero_id: barberoId,
-          fecha,
-          motivo: `${nombreBarberoActivo} no atenderá este día`
-        })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        mostrarMensaje(
-          "msg-barbero",
-          `Día bloqueado en BD (${data.bloqueados || 0} bloque(s) nuevos). Las citas agendadas se mantienen intactas.`,
-          true
-        );
-        await cargarAgendaYNotifs();
-      } else {
-        mostrarMensaje("msg-barbero", data.detail || "No se pudo bloquear el día.", false);
+      setBotonesBloqueoOcupados(true);
+      try {
+        const res = await fetch(`${API_URL}/bloqueos/dia-completo`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            negocio_slug: SLUG,
+            barbero_id: barberoId,
+            fecha,
+            motivo: "Agenda bloqueada por hoy"
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          mostrarMensaje(
+            "msg-barbero",
+            `Día bloqueado en BD (${data.bloqueados || 0} bloque(s) nuevos). Las citas agendadas se mantienen intactas.`,
+            true
+          );
+          await cargarAgendaYNotifs();
+        } else {
+          mostrarMensaje("msg-barbero", data.detail || "No se pudo bloquear el día.", false);
+        }
+      } catch {
+        mostrarMensaje("msg-barbero", "Error de conexión al bloquear el día.", false);
+      } finally {
+        setBotonesBloqueoOcupados(false);
       }
     }
 
@@ -300,29 +314,42 @@
       const finDate = new Date(inicioDate.getTime() + 60 * 60 * 1000);
       const finStr = `${String(finDate.getHours()).padStart(2, "0")}:${String(finDate.getMinutes()).padStart(2, "0")}:00`;
 
-      const res = await fetch(`${API_URL}/bloqueos`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          negocio_slug: SLUG,
-          barbero_id: barberoId,
-          inicio: `${fecha}T${hora}:00`,
-          fin: `${fecha}T${finStr}`,
-          motivo: "Bloqueo manual desde panel (1h)"
-        })
-      });
-      if (res.ok) {
-        mostrarMensaje("msg-barbero", `Horario ${hora} bloqueado en agenda.`, true);
-        await cargarAgendaYNotifs();
+      try {
+        const res = await fetch(`${API_URL}/bloqueos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            negocio_slug: SLUG,
+            barbero_id: barberoId,
+            inicio: `${fecha}T${hora}:00`,
+            fin: `${fecha}T${finStr}`,
+            motivo: "Bloqueo manual desde panel (1h)"
+          })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          mostrarMensaje("msg-barbero", `Horario ${hora} bloqueado en agenda.`, true);
+          await cargarAgendaYNotifs();
+        } else {
+          mostrarMensaje("msg-barbero", data.detail || "No se pudo bloquear el horario.", false);
+        }
+      } catch {
+        mostrarMensaje("msg-barbero", "Error de conexión al bloquear horario.", false);
       }
     }
 
     async function liberarBloqueoEnBD(bloqueoId, hora) {
       if (!bloqueoId) return;
-      const res = await fetch(`${API_URL}/bloqueos/${bloqueoId}`, { method: "DELETE" });
-      if (res.ok) {
-        mostrarMensaje("msg-barbero", `Horario ${hora} liberado.`, true);
-        await cargarAgendaYNotifs();
+      try {
+        const res = await fetch(`${API_URL}/bloqueos/${bloqueoId}`, { method: "DELETE" });
+        if (res.ok) {
+          mostrarMensaje("msg-barbero", `Horario ${hora} liberado.`, true);
+          await cargarAgendaYNotifs();
+        } else {
+          mostrarMensaje("msg-barbero", "No se pudo liberar el bloqueo.", false);
+        }
+      } catch {
+        mostrarMensaje("msg-barbero", "Error de conexión al liberar bloqueo.", false);
       }
     }
 
@@ -492,7 +519,7 @@
         barberosPanel = data.barberos || [];
         if (barberosPanel.length > 0) {
           barberoId = barberosPanel[0].id;
-          nombreBarberoActivo = barberosPanel[0].nombre || "Randy";
+          nombreBarberoActivo = barberosPanel[0].nombre || "Barbero";
           document.getElementById("saludo-barbero").textContent = `Hola, ${nombreBarberoActivo}`;
           document.getElementById("titulo-panel-alertas").textContent = `Alertas para ${nombreBarberoActivo}`;
 
@@ -523,100 +550,135 @@
 
     async function cargarAgendaYNotifs() {
       const fecha = document.getElementById("fecha-agenda").value;
-      const [citasRes, bloqueosRes, notifsRes] = await Promise.all([
-        fetch(`${API_URL}/citas/dia?slug=${SLUG}&fecha=${fecha}`),
-        fetch(`${API_URL}/bloqueos?slug=${SLUG}&fecha=${fecha}`),
-        fetch(`${API_URL}/notificaciones?slug=${SLUG}&rol=barbero`)
-      ]);
-      const citasData = await citasRes.json();
-      const bloqueosData = await bloqueosRes.json();
-      const notifsData = await notifsRes.json();
+      if (!fecha) return;
 
-      const citas = citasData.citas || [];
-      const bloqueos = bloqueosData.bloqueos || [];
-      actualizarMetricas(citas);
-      renderAgendaCompleta(citas, bloqueos);
+      try {
+        const [citasRes, bloqueosRes, notifsRes] = await Promise.all([
+          fetch(`${API_URL}/citas/dia?slug=${SLUG}&fecha=${fecha}`),
+          fetch(`${API_URL}/bloqueos?slug=${SLUG}&fecha=${fecha}`),
+          fetch(`${API_URL}/notificaciones?slug=${SLUG}&rol=barbero`)
+        ]);
+        const citasData = await citasRes.json();
+        const bloqueosData = await bloqueosRes.json();
+        const notifsData = await notifsRes.json();
 
-      ultimasAlertasBarbero = notifsData.notificaciones || [];
-      actualizarBadgeAlertas(ultimasAlertasBarbero);
+        const citas = citasData.citas || [];
+        const bloqueos = bloqueosData.bloqueos || [];
+        actualizarMetricas(citas);
+        renderAgendaCompleta(citas, bloqueos);
 
-      const contNotifs = document.getElementById("lista-notificaciones");
-      contNotifs.innerHTML = "";
-      if (ultimasAlertasBarbero.length === 0) {
-        contNotifs.innerHTML = `<p class="text-xs text-zinc-400">Sin alertas para el barbero.</p>`;
-      } else {
-        const vistos = obtenerIdsVistos();
-        ultimasAlertasBarbero.forEach(n => {
-          const esNueva = !vistos.has(String(n.id));
-          const esUrgente = n.evento === "reserva_urgente";
-          const item = document.createElement("div");
-          item.className = esUrgente
-            ? "p-2.5 rounded-xl bg-rose-950/55 border border-rose-500/60 text-xs space-y-0.5"
-            : esNueva
-              ? "p-2.5 rounded-xl bg-oro/10 border border-oro/40 text-xs space-y-0.5"
-              : "p-2.5 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
-          const etiquetaEvento = esUrgente
-            ? `🚨 URGENTE · ${n.evento}`
-            : `[${n.evento}]`;
-          const claseTitulo = esUrgente ? "text-rose-200 font-bold" : "text-oro font-semibold";
-          item.innerHTML = `
-            <div class="flex justify-between ${claseTitulo}">
-              <span>${etiquetaEvento} ${esNueva ? "· NUEVA" : ""}</span>
-              <span class="text-zinc-400">${n.estado}</span>
-            </div>
-            <p class="text-zinc-200">${n.mensaje}</p>
-          `;
-          contNotifs.appendChild(item);
-        });
+        ultimasAlertasBarbero = notifsData.notificaciones || [];
+        actualizarBadgeAlertas(ultimasAlertasBarbero);
+
+        const contNotifs = document.getElementById("lista-notificaciones");
+        contNotifs.innerHTML = "";
+        if (ultimasAlertasBarbero.length === 0) {
+          contNotifs.innerHTML = `<p class="text-xs text-zinc-400">Sin alertas para el barbero.</p>`;
+        } else {
+          const vistos = obtenerIdsVistos();
+          ultimasAlertasBarbero.forEach(n => {
+            const esNueva = !vistos.has(String(n.id));
+            const esUrgente = n.evento === "reserva_urgente";
+            const item = document.createElement("div");
+            item.className = esUrgente
+              ? "p-2.5 rounded-xl bg-rose-950/55 border border-rose-500/60 text-xs space-y-0.5"
+              : esNueva
+                ? "p-2.5 rounded-xl bg-oro/10 border border-oro/40 text-xs space-y-0.5"
+                : "p-2.5 rounded-xl bg-oscuro border border-borde text-xs space-y-0.5";
+            const etiquetaEvento = esUrgente
+              ? `🚨 URGENTE · ${n.evento}`
+              : `[${n.evento}]`;
+            const claseTitulo = esUrgente ? "text-rose-200 font-bold" : "text-oro font-semibold";
+            item.innerHTML = `
+              <div class="flex justify-between ${claseTitulo}">
+                <span>${etiquetaEvento} ${esNueva ? "· NUEVA" : ""}</span>
+                <span class="text-zinc-400">${n.estado}</span>
+              </div>
+              <p class="text-zinc-200">${n.mensaje}</p>
+            `;
+            contNotifs.appendChild(item);
+          });
+        }
+      } catch {
+        mostrarMensaje("msg-barbero", "No se pudo actualizar la agenda en este momento.", false);
       }
     }
 
     async function completarCita(citaId, trajoAmigo) {
-      const res = await fetch(`${API_URL}/citas/${citaId}/completar`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trajo_amigo: trajoAmigo })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        const fid = data.fidelidad;
-        mostrarMensaje(
-          "msg-barbero",
-          fid ? `Corte completado. Puntos actuales: ${fid.puntos_actuales}/${fid.meta_corte_gratis}` : "Corte completado.",
-          true
-        );
-        await cargarAgendaYNotifs();
+      try {
+        const res = await fetch(`${API_URL}/citas/${citaId}/completar`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ trajo_amigo: trajoAmigo })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          const fid = data.fidelidad;
+          mostrarMensaje(
+            "msg-barbero",
+            fid ? `Corte completado. Puntos actuales: ${fid.puntos_actuales}/${fid.meta_corte_gratis}` : "Corte completado.",
+            true
+          );
+          await cargarAgendaYNotifs();
+        } else {
+          mostrarMensaje("msg-barbero", data.detail || "No se pudo completar la cita.", false);
+        }
+      } catch {
+        mostrarMensaje("msg-barbero", "Error de conexión al completar la cita.", false);
       }
     }
 
     async function cancelarCita(citaId) {
-      const res = await fetch(`${API_URL}/citas/${citaId}/cancelar`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ motivo: "Cancelación desde panel" })
-      });
-      if (res.ok) {
-        mostrarMensaje("msg-barbero", `Cita cancelada. Se notificó al cliente y a ${nombreBarberoActivo} y se liberó el bloque.`, true);
-        await cargarAgendaYNotifs();
+      try {
+        const res = await fetch(`${API_URL}/citas/${citaId}/cancelar`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ motivo: "Cancelación desde panel" })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          mostrarMensaje("msg-barbero", `Cita cancelada. Se notificó al cliente y a ${nombreBarberoActivo} y se liberó el bloque.`, true);
+          await cargarAgendaYNotifs();
+        } else {
+          mostrarMensaje("msg-barbero", data.detail || "No se pudo cancelar la cita.", false);
+        }
+      } catch {
+        mostrarMensaje("msg-barbero", "Error de conexión al cancelar la cita.", false);
       }
     }
 
     async function procesarRecordatorios1h() {
-      const res = await fetch(`${API_URL}/notificaciones/procesar-1h?slug=${SLUG}`, { method: "POST" });
-      const data = await res.json();
-      mostrarMensaje("msg-barbero", `Recordatorios -1h procesados: ${data.recordatorios_1h_procesados}`, true);
-      await cargarAgendaYNotifs();
+      const btn = document.getElementById("btn-avisos-1h");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`${API_URL}/notificaciones/procesar-1h?slug=${SLUG}`, { method: "POST" });
+        const data = await res.json();
+        mostrarMensaje("msg-barbero", `Recordatorios -1h procesados: ${data.recordatorios_1h_procesados}`, true);
+        await cargarAgendaYNotifs();
+      } catch {
+        mostrarMensaje("msg-barbero", "Error al procesar recordatorios -1h.", false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function procesarRetencionSemanal() {
-      const res = await fetch(`${API_URL}/retencion/procesar?slug=${SLUG}`, { method: "POST" });
-      const data = await res.json();
-      mostrarMensaje(
-        "msg-barbero",
-        `Avisos semanales de repaso procesados: ${data.enviados} cliente(s) notificado(s).`,
-        true
-      );
-      await cargarAgendaYNotifs();
+      const btn = document.getElementById("btn-repaso-7d");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`${API_URL}/retencion/procesar?slug=${SLUG}`, { method: "POST" });
+        const data = await res.json();
+        mostrarMensaje(
+          "msg-barbero",
+          `Avisos semanales de repaso procesados: ${data.enviados} cliente(s) notificado(s).`,
+          true
+        );
+        await cargarAgendaYNotifs();
+      } catch {
+        mostrarMensaje("msg-barbero", "Error al procesar avisos semanales.", false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     iniciar();

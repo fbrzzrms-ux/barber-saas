@@ -26,7 +26,7 @@
     <!-- HEADER IDENTIDAD DEL ESTUDIO -->
     <header class="bg-gradient-to-br from-tarjeta via-tarjeta to-oro/15 border border-oro/25 rounded-3xl p-5 flex items-center justify-between gap-4 shadow-2xl">
       <div class="flex items-center gap-4">
-        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-oro/15 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
+        <div class="w-12 h-12 rounded-2xl bg-oro/15 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
           <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
         </div>
         <div class="space-y-0.5">
@@ -82,12 +82,12 @@
 
       <!-- ETAPA 2: FECHA Y HORA -->
       <div id="etapa-2" class="hidden space-y-4">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold text-white">Elige fecha y bloque horario</h2>
             <p id="sub-etapa-2" class="text-xs text-zinc-400">Disponibilidad real del sillón · De 1h en 1h</p>
           </div>
-          <span id="contador-horas" class="text-xs font-bold text-oro"></span>
+          <span id="contador-horas" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-oro/15 text-oro border border-oro/30 shrink-0"></span>
         </div>
 
         <div id="contenedor-selector-barbero" class="hidden">
@@ -96,15 +96,37 @@
             class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition"></select>
         </div>
 
-        <div>
-          <label for="fecha-cita" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Fecha</label>
+        <div class="bg-oscuro/70 border border-borde rounded-2xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="fecha-cita" class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Fecha del turno</label>
+            <span id="etiqueta-dia-seleccionado" class="text-xs font-bold text-oro"></span>
+          </div>
+
           <input id="fecha-cita" type="date" onchange="cargarDisponibilidad()"
-            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+            class="w-full bg-tarjeta border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+
+          <div class="grid grid-cols-3 gap-2">
+            <button id="quick-fecha-0" onclick="seleccionarOffsetFecha(0)" type="button"
+              class="quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
+              Hoy
+            </button>
+            <button id="quick-fecha-1" onclick="seleccionarOffsetFecha(1)" type="button"
+              class="quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
+              Mañana
+            </button>
+            <button id="quick-fecha-2" onclick="seleccionarOffsetFecha(2)" type="button"
+              class="quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
+              Pasado mañana
+            </button>
+          </div>
         </div>
 
-        <div>
-          <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-2">Horas disponibles</label>
-          <div id="lista-horas" class="flex flex-wrap gap-2 max-h-52 overflow-y-auto p-3 bg-oscuro/70 rounded-2xl border border-borde"></div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold">Horas disponibles</label>
+            <span class="text-[11px] text-zinc-500">Toca un bloque para elegirlo</span>
+          </div>
+          <div id="lista-horas" class="grid grid-cols-3 sm:grid-cols-4 gap-2 p-3 bg-oscuro/70 rounded-2xl border border-borde min-h-[76px]"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -123,20 +145,36 @@
       <div id="etapa-3" class="hidden space-y-4">
         <div>
           <h2 class="text-sm font-extrabold text-white">Completa tus datos y confirma</h2>
-          <p class="text-xs text-zinc-400">Recibirás tu confirmación y recordatorio 1 hora antes</p>
+          <p class="text-xs text-zinc-400">Revisa los detalles de tu turno antes de agendar</p>
         </div>
 
-        <div class="bg-oscuro border border-oro/30 rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div class="space-y-0.5">
-            <p id="resumen-servicio" class="text-sm font-bold text-white">Sin servicio seleccionado</p>
-            <p id="resumen-horario" class="text-xs text-zinc-400">Sin fecha u hora seleccionada</p>
+        <div class="bg-oscuro border border-oro/30 rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-3 pb-3 border-b border-borde/80">
+            <div class="space-y-0.5">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Servicio elegido</p>
+              <p id="resumen-servicio" class="text-sm font-extrabold text-white">Sin servicio seleccionado</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Valor</p>
+              <span id="resumen-precio" class="text-base font-black text-oro">$0</span>
+            </div>
           </div>
-          <span id="resumen-precio" class="text-base font-black text-oro">$0</span>
+
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Fecha y hora</p>
+              <p id="resumen-horario" class="font-bold text-zinc-200 mt-0.5">Sin fecha u hora</p>
+            </div>
+            <div>
+              <p class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold">Barbero</p>
+              <p id="resumen-barbero" class="font-bold text-zinc-200 mt-0.5">Randy</p>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="cliente-nombre" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Tu nombre</label>
+            <label for="cliente-nombre" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Tu nombre *</label>
             <input id="cliente-nombre" type="text" placeholder="Ej. Matías Rojas"
               class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
           </div>
@@ -147,13 +185,17 @@
           </div>
         </div>
 
+        <p class="text-[11px] text-zinc-400">
+          Al confirmar recibirás tu comprobante en pantalla y quedarán programados tus avisos de reserva y recordatorio previo.
+        </p>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
           <button onclick="irEtapa(2)" type="button"
             class="py-3.5 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde text-zinc-200 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
             Atrás
           </button>
-          <button onclick="agendarCita()" type="button"
-            class="sm:col-span-2 py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg">
+          <button id="btn-confirmar-reserva" onclick="agendarCita()" type="button"
+            class="sm:col-span-2 py-3.5 rounded-2xl bg-oro hover:bg-amber-400 disabled:opacity-60 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg">
             Confirmar Reserva
           </button>
         </div>
@@ -178,6 +220,7 @@
     let nombreBarbero = "Randy";
     let servicioSeleccionado = null;
     let horaSeleccionada = null;
+    let fechaBaseChile = null;
 
     function iconoServicio(nombre) {
       const n = (nombre || "").toLowerCase();
@@ -185,6 +228,45 @@
       if (n.includes("barba")) return "🪒";
       if (n.includes("ceja")) return "✂";
       return "💈";
+    }
+
+    function formatearFechaLegible(isoFecha) {
+      if (!isoFecha) return "";
+      const [y, m, d] = isoFecha.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return dt.toLocaleDateString("es-CL", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        timeZone: "America/Santiago"
+      });
+    }
+
+    function fechaConOffset(dias) {
+      const baseStr = fechaBaseChile || new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
+      const [y, m, d] = baseStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + dias, 12, 0, 0));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function actualizarAtajosFecha(fechaActual) {
+      const etq = document.getElementById("etiqueta-dia-seleccionado");
+      etq.textContent = formatearFechaLegible(fechaActual);
+
+      [0, 1, 2].forEach(offset => {
+        const btn = document.getElementById(`quick-fecha-${offset}`);
+        if (!btn) return;
+        const activa = fechaConOffset(offset) === fechaActual;
+        btn.className = activa
+          ? "quick-fecha py-2 px-2.5 rounded-xl text-xs font-extrabold border border-oro bg-oro text-black transition cursor-pointer"
+          : "quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer";
+      });
+    }
+
+    function seleccionarOffsetFecha(dias) {
+      const inputFecha = document.getElementById("fecha-cita");
+      inputFecha.value = fechaConOffset(dias);
+      cargarDisponibilidad();
     }
 
     function mostrarMensaje(idEl, texto, tipo = "ok") {
@@ -208,7 +290,10 @@
       const fecha = document.getElementById("fecha-cita").value;
       const srvEl = document.getElementById("resumen-servicio");
       const horEl = document.getElementById("resumen-horario");
+      const barbEl = document.getElementById("resumen-barbero");
       const prcEl = document.getElementById("resumen-precio");
+
+      barbEl.textContent = nombreBarbero || "Barbero";
 
       if (servicioSeleccionado) {
         srvEl.textContent = `${servicioSeleccionado.nombre} (${servicioSeleccionado.duracion_min} min)`;
@@ -219,11 +304,11 @@
       }
 
       if (fecha && horaSeleccionada) {
-        horEl.textContent = `${fecha} a las ${horaSeleccionada} · ${nombreBarbero}`;
+        horEl.textContent = `${formatearFechaLegible(fecha)} · ${horaSeleccionada} hrs`;
       } else if (fecha) {
-        horEl.textContent = `${fecha} · ${nombreBarbero} · Sin hora seleccionada`;
+        horEl.textContent = `${formatearFechaLegible(fecha)} · Hora por elegir`;
       } else {
-        horEl.textContent = "Sin fecha u hora seleccionada";
+        horEl.textContent = "Sin fecha u hora";
       }
     }
 
@@ -287,9 +372,11 @@
 
     async function iniciar() {
       const hoyChile = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
+      fechaBaseChile = hoyChile;
       const inputFecha = document.getElementById("fecha-cita");
       inputFecha.value = hoyChile;
       inputFecha.min = hoyChile;
+      actualizarAtajosFecha(hoyChile);
 
       const res = await fetch(`${API_URL}/negocio/${SLUG}/info`);
       const data = await res.json();
@@ -361,6 +448,7 @@
       const contHoras = document.getElementById("lista-horas");
       const contador = document.getElementById("contador-horas");
       horaSeleccionada = null;
+      actualizarAtajosFecha(fecha);
       actualizarResumen();
       ocultarMensaje();
       if (!barberoId || !servicioSeleccionado || !fecha) return;
@@ -372,7 +460,7 @@
       contador.textContent = horas.length ? `${horas.length} libres` : "0 libres";
 
       if (data.fecha_pasada) {
-        contHoras.innerHTML = `<span class="text-xs text-zinc-400 p-2">Fecha anterior a hoy · Sin bloques disponibles.</span>`;
+        contHoras.innerHTML = `<span class="col-span-full text-xs text-zinc-400 p-2">Fecha anterior a hoy · Sin bloques disponibles.</span>`;
         mostrarMensaje(
           "msg-cliente",
           data.mensaje_guia || "Horario inválido: esa fecha ya pasó. Elige una hora de la fecha actual o de un día próximo.",
@@ -382,17 +470,17 @@
       }
 
       if (data.sin_atencion_hoy) {
-        contHoras.innerHTML = `<span class="text-xs text-amber-200/90 p-2">Agenda cerrada por hoy · Sin bloques disponibles.</span>`;
+        contHoras.innerHTML = `<span class="col-span-full text-xs text-amber-200/90 p-2">Agenda cerrada por hoy · Sin bloques disponibles.</span>`;
         mostrarMensaje(
           "msg-cliente",
-          `💈 ${nombreBarbero} no estará atendiendo este día (${fecha}) en ${document.getElementById("titulo-negocio").textContent}.\nElige otra fecha en el calendario para agendar tu turno.`,
+          `💈 ${nombreBarbero} no estará atendiendo este día (${formatearFechaLegible(fecha)}) en ${document.getElementById("titulo-negocio").textContent}.\nElige otra fecha en el calendario para agendar tu turno.`,
           "aviso"
         );
         return;
       }
 
       if (horas.length === 0) {
-        contHoras.innerHTML = `<span class="text-xs text-zinc-400 p-2">No quedan bloques libres en esta fecha. Prueba otro día.</span>`;
+        contHoras.innerHTML = `<span class="col-span-full text-xs text-zinc-400 p-2">No quedan bloques libres en esta fecha. Prueba otro día.</span>`;
         return;
       }
 
@@ -400,11 +488,13 @@
         const hBtn = document.createElement("button");
         hBtn.type = "button";
         hBtn.textContent = hora;
-        hBtn.className = "hora-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border border-borde bg-oscuro hover:border-oro transition cursor-pointer";
+        hBtn.className = "hora-btn py-2.5 px-3 rounded-xl text-xs font-extrabold border border-borde bg-tarjeta hover:border-oro text-zinc-200 transition cursor-pointer";
         hBtn.onclick = () => {
           horaSeleccionada = hora;
-          document.querySelectorAll(".hora-btn").forEach(x => x.classList.remove("bg-oro", "text-black", "border-oro"));
-          hBtn.classList.add("bg-oro", "text-black", "border-oro");
+          document.querySelectorAll(".hora-btn").forEach(x => {
+            x.className = "hora-btn py-2.5 px-3 rounded-xl text-xs font-extrabold border border-borde bg-tarjeta hover:border-oro text-zinc-200 transition cursor-pointer";
+          });
+          hBtn.className = "hora-btn py-2.5 px-3 rounded-xl text-xs font-black border border-oro bg-oro text-black shadow transition cursor-pointer";
           actualizarResumen();
         };
         contHoras.appendChild(hBtn);
@@ -415,48 +505,63 @@
       const nombre = document.getElementById("cliente-nombre").value.trim();
       const contacto = document.getElementById("cliente-contacto").value.trim();
       const fecha = document.getElementById("fecha-cita").value;
+      const btnConfirmar = document.getElementById("btn-confirmar-reserva");
 
       if (!servicioSeleccionado || !horaSeleccionada || !nombre) {
         mostrarMensaje("msg-cliente", "Completa servicio, hora y tu nombre para confirmar.", "error");
         return;
       }
 
-      const res = await fetch(`${API_URL}/citas`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          negocio_slug: SLUG,
-          barbero_id: barberoId,
-          servicio_id: servicioSeleccionado.id,
-          cliente_nombre: nombre,
-          cliente_contacto: contacto || null,
-          inicio: `${fecha}T${horaSeleccionada}:00`,
-          canal: "web"
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        mostrarMensaje("msg-cliente", data.detail || "Error al agendar.", "error");
-        return;
+      btnConfirmar.disabled = true;
+      btnConfirmar.textContent = "Confirmando...";
+
+      try {
+        const res = await fetch(`${API_URL}/citas`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            negocio_slug: SLUG,
+            barbero_id: barberoId,
+            servicio_id: servicioSeleccionado.id,
+            cliente_nombre: nombre,
+            cliente_contacto: contacto || null,
+            inicio: `${fecha}T${horaSeleccionada}:00`,
+            canal: "web"
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          mostrarMensaje("msg-cliente", data.detail || "Error al agendar.", "error");
+          return;
+        }
+
+        const horaConfirmada = (data.cita && data.cita.inicio)
+          ? data.cita.inicio.slice(11, 16)
+          : horaSeleccionada;
+
+        const notaUrgente = data.reserva_urgente
+          ? "\n⚡ Turno próximo: se envió aviso urgente al barbero."
+          : "";
+
+        const notaPremio = data.es_corte_gratis
+          ? "\n🎁 ¡Corte gratis aplicado por fidelidad ($0)!"
+          : "";
+
+        horaSeleccionada = null;
+        document.getElementById("cliente-nombre").value = "";
+        document.getElementById("cliente-contacto").value = "";
+        irEtapa(1);
+        mostrarMensaje(
+          "msg-cliente",
+          `¡Listo, ${nombre}! Quedaste agendado a las ${horaConfirmada} (${formatearFechaLegible(fecha)}) con ${nombreBarbero}.${notaPremio}${notaUrgente}`,
+          "ok"
+        );
+      } catch (err) {
+        mostrarMensaje("msg-cliente", "No se pudo conectar con el servidor. Intenta de nuevo en unos segundos.", "error");
+      } finally {
+        btnConfirmar.disabled = false;
+        btnConfirmar.textContent = "Confirmar Reserva";
       }
-
-      const horaConfirmada = (data.cita && data.cita.inicio)
-        ? data.cita.inicio.slice(11, 16)
-        : horaSeleccionada;
-
-      const notaUrgente = data.reserva_urgente
-        ? " Se envió alerta urgente al barbero por la cercanía del turno."
-        : "";
-
-      horaSeleccionada = null;
-      document.getElementById("cliente-nombre").value = "";
-      document.getElementById("cliente-contacto").value = "";
-      irEtapa(1);
-      mostrarMensaje(
-        "msg-cliente",
-        `Cita agendada para ${nombre} a las ${horaConfirmada}.${notaUrgente} Aviso de reserva y recordatorio -1h programados.`,
-        "ok"
-      );
     }
 
     iniciar();
