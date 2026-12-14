@@ -21,7 +21,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 app = FastAPI(
     title="Barber SaaS API",
     description="Backend multi-tenant para barberías con reservas omnicanal, fidelización y notificaciones",
-    version="0.6.1"
+    version="0.7.0"
 )
 
 app.add_middleware(
@@ -44,6 +44,21 @@ SERVICIO_LIMPIEZA_ID_VIRTUAL = "virtual-limpieza-facial"
 
 def _ahora_chile() -> datetime:
     return datetime.now(ZONA_CHILE).replace(tzinfo=None)
+
+
+def _to_iso_chile(dt: datetime) -> str:
+    """Garantiza que todo datetime enviado a Supabase (timestamptz) lleve el offset de Chile."""
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=ZONA_CHILE).isoformat()
+    return dt.astimezone(ZONA_CHILE).isoformat()
+
+
+def _parse_dt(val: str) -> datetime:
+    """Convierte cualquier timestamp de Supabase a hora local de Chile (naive para lógica interna)."""
+    dt = datetime.fromisoformat(val.replace("Z", "+00:00"))
+    if dt.tzinfo is not None:
+        return dt.astimezone(ZONA_CHILE).replace(tzinfo=None)
+    return dt
 
 
 class CrearCitaRequest(BaseModel):
@@ -99,19 +114,12 @@ def _obtener_barbero_negocio(negocio_id: str, barbero_id: str) -> dict:
     return res.data[0]
 
 
-def _parse_dt(val: str) -> datetime:
-    dt = datetime.fromisoformat(val.replace("Z", "+00:00"))
-    if dt.tzinfo:
-        return dt.astimezone(ZONA_CHILE).replace(tzinfo=None)
-    return dt
-
-
 def _hay_cruce(inicio_a: datetime, fin_a: datetime, inicio_b: datetime, fin_b: datetime) -> bool:
     return inicio_a < fin_b and fin_a > inicio_b
 
 
 def _generar_slots_dia(fecha: Optional[date] = None) -> list[str]:
-    dia_base = fecha or date.today()
+    dia_base = fecha or _ahora_chile().date()
     slots = []
     candidato = datetime.combine(dia_base, HORA_APERTURA)
     cierre = datetime.combine(dia_base, HORA_CIERRE)
@@ -246,7 +254,7 @@ def _registrar_notificacion(
     estado: Literal["pendiente", "enviada"] = "pendiente",
     canal_destino: Literal["instagram_bot", "whatsapp_barbero"] = "instagram_bot"
 ) -> dict:
-    prog = (programada_para or _ahora_chile()).isoformat()
+    prog = _to_iso_chile(programada_para or _ahora_chile())
     res = (
         supabase.table("notificaciones")
         .insert({
@@ -268,7 +276,11 @@ def _registrar_notificacion(
 
 @app.get("/")
 def health_check():
-    return {"status": "ok", "mensaje": "Servidor Barber SaaS funcionando al 100%"}
+    return {
+        "status": "ok",
+        "mensaje": "Servidor Barber SaaS funcionando al 100%",
+        "hora_chile": _to_iso_chile(_ahora_chile())
+    }
 
 
 @app.get("/test-db")
@@ -377,15 +389,15 @@ def listar_citas_dia(
     fecha: date = Query(..., description="Formato YYYY-MM-DD")
 ):
     negocio = _obtener_negocio_por_slug(slug)
-    inicio_dia = datetime.combine(fecha, time(0, 0)).isoformat()
-    fin_dia = datetime.combine(fecha, time(23, 59, 59)).isoformat()
+    inicio_dia_iso = _to_iso_chile(datetime.combine(fecha, time(0, 0)))
+    fin_dia_iso = _to_iso_chile(datetime.combine(fecha, time(23, 59, 59)))
 
     citas = (
         supabase.table("citas")
         .select("*")
         .eq("negocio_id", negocio["id"])
-        .gte("inicio", inicio_dia)
-        .lte("inicio", fin_dia)
+        .gte("inicio", inicio_dia_iso)
+        .lte("inicio", fin_dia_iso)
         .order("inicio", desc=False)
         .execute()
         .data
@@ -397,6 +409,10 @@ def listar_citas_dia(
     citas_enriquecidas = []
     for c in citas:
         item = dict(c)
+        c_ini = _parse_dt(c["inicio"])
+        c_fin = _parse_dt(c["fin"])
+        item["inicio"] = _to_iso_chile(c_ini)
+        item["fin"] = _to_iso_chile(c_fin)
         item["servicio_nombre"] = mapa_servicios.get(c.get("servicio_id"), "Servicio")
         citas_enriquecidas.append(item)
 
@@ -427,8 +443,8 @@ def listar_bloqueos_dia(
         b_fin = _parse_dt(b["fin"])
         if _hay_cruce(inicio_dia, fin_dia, b_ini, b_fin):
             item = dict(b)
-            item["inicio"] = b_ini.isoformat()
-            item["fin"] = b_fin.isoformat()
+            item["inicio"] = _to_iso_chile(b_ini)
+            item["fin"] = _to_iso_chile(b_fin)
             bloqueos_dia.append(item)
 
     return {"fecha": fecha.isoformat(), "bloqueos": bloqueos_dia}
@@ -456,8 +472,8 @@ def crear_bloqueo(payload: CrearBloqueoRequest):
         .insert({
             "negocio_id": negocio_id,
             "barbero_id": payload.barbero_id,
-            "inicio": inicio_dt.isoformat(),
-            "fin": fin_dt.isoformat(),
+            "inicio": _to_iso_chile(inicio_dt),
+            "fin": _to_iso_chile(fin_dt),
             "motivo": payload.motivo or "Bloqueo desde panel"
         })
         .execute()
@@ -490,8 +506,8 @@ def bloquear_resto_dia(payload: BloquearDiaRequest):
             nuevos_bloqueos.append({
                 "negocio_id": negocio_id,
                 "barbero_id": payload.barbero_id,
-                "inicio": slot_ini.isoformat(),
-                "fin": slot_fin.isoformat(),
+                "inicio": _to_iso_chile(slot_ini),
+                "fin": _to_iso_chile(slot_fin),
                 "motivo": payload.motivo or "Agenda bloqueada por hoy"
             })
             bloqueos_ocupados.append((slot_ini, slot_fin))
@@ -603,8 +619,8 @@ def crear_cita(payload: CrearCitaRequest):
             "cliente_id": cliente_id,
             "cliente_nombre": payload.cliente_nombre,
             "cliente_contacto": payload.cliente_contacto,
-            "inicio": inicio_dt.isoformat(),
-            "fin": fin_dt.isoformat(),
+            "inicio": _to_iso_chile(inicio_dt),
+            "fin": _to_iso_chile(fin_dt),
             "canal": payload.canal,
             "estado": "confirmada",
             "precio_cobrado_clp": precio_a_cobrar,
@@ -612,7 +628,10 @@ def crear_cita(payload: CrearCitaRequest):
         })
         .execute()
     )
-    cita = cita_insertada.data[0]
+    cita = dict(cita_insertada.data[0])
+    cita["inicio"] = _to_iso_chile(inicio_dt)
+    cita["fin"] = _to_iso_chile(fin_dt)
+
     hora_str = inicio_dt.strftime("%Y-%m-%d %H:%M")
     aviso_1h = inicio_dt - timedelta(hours=1)
 
@@ -748,7 +767,7 @@ def completar_cita(cita_id: str, payload: CompletarCitaRequest = CompletarCitaRe
 
     supabase.table("citas").update({
         "estado": "completada",
-        "fin": nuevo_fin.isoformat(),
+        "fin": _to_iso_chile(nuevo_fin),
         "trajo_amigo": payload.trajo_amigo
     }).eq("id", cita_id).execute()
 
@@ -772,7 +791,7 @@ def completar_cita(cita_id: str, payload: CompletarCitaRequest = CompletarCitaRe
             supabase.table("clientes").update({
                 "puntos_fidelidad": nuevos_puntos,
                 "total_cortes_historicos": total_hist,
-                "ultimo_corte_en": ahora.isoformat(),
+                "ultimo_corte_en": _to_iso_chile(ahora),
                 "recordatorio_fade_enviado": False
             }).eq("id", cli["id"]).execute()
 
@@ -822,7 +841,7 @@ def listar_notificaciones(
 @app.post("/notificaciones/procesar-1h")
 def procesar_recordatorios_1h(slug: str = Query(...)):
     negocio = _obtener_negocio_por_slug(slug)
-    ahora = _ahora_chile()
+    ahora_iso = _to_iso_chile(_ahora_chile())
 
     pendientes = (
         supabase.table("notificaciones")
@@ -830,7 +849,7 @@ def procesar_recordatorios_1h(slug: str = Query(...)):
         .eq("negocio_id", negocio["id"])
         .eq("evento", "recordatorio_1h")
         .eq("estado", "pendiente")
-        .lte("programada_para", ahora.isoformat())
+        .lte("programada_para", ahora_iso)
         .execute()
         .data
     )
@@ -852,7 +871,7 @@ def listar_retencion_pendientes(slug: str = Query(...)):
     negocio = _obtener_negocio_por_slug(slug)
     dias_fade = negocio.get("dias_recordatorio_fade", 7)
     meta_puntos = negocio.get("cortes_para_premio", 10)
-    limite_fecha = _ahora_chile() - timedelta(days=dias_fade)
+    limite_fecha_iso = _to_iso_chile(_ahora_chile() - timedelta(days=dias_fade))
 
     clientes_res = (
         supabase.table("clientes")
@@ -860,7 +879,7 @@ def listar_retencion_pendientes(slug: str = Query(...)):
         .eq("negocio_id", negocio["id"])
         .eq("recordatorio_fade_enviado", False)
         .not_.is_("ultimo_corte_en", "null")
-        .lte("ultimo_corte_en", limite_fecha.isoformat())
+        .lte("ultimo_corte_en", limite_fecha_iso)
         .execute()
     )
 
@@ -877,7 +896,7 @@ def listar_retencion_pendientes(slug: str = Query(...)):
         )
         mensaje_sugerido = (
             f"[IG Bot] ¡Qué tal {c['nombre']}! Ya pasó {lapso_texto} desde tu último corte en {negocio['nombre']}. "
-            f"¿Te agendamos repaso de fade con Randy? {texto_premio}"
+            f"¿Te agendamos repaso de fade? {texto_premio}"
         )
         pendientes.append({
             "cliente_id": c["id"],
