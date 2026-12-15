@@ -20,14 +20,20 @@
       }
     }
   </script>
+  <style>
+    input[type="date"] {
+      color-scheme: dark;
+    }
+  </style>
 </head>
 <body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
   <div class="max-w-xl mx-auto px-4 py-6 space-y-5">
     <!-- HEADER IDENTIDAD DEL ESTUDIO -->
     <header class="bg-gradient-to-br from-tarjeta via-tarjeta to-oro/15 border border-oro/25 rounded-3xl p-5 flex items-center justify-between gap-4 shadow-2xl">
       <div class="flex items-center gap-4">
-        <div class="w-12 h-12 rounded-2xl bg-oro/15 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
+        <div class="relative w-12 h-12 rounded-2xl bg-oro/15 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
           <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-tarjeta absolute -bottom-0.5 -right-0.5"></span>
         </div>
         <div class="space-y-0.5">
           <p class="text-[10px] uppercase tracking-[0.24em] text-oro font-extrabold">Barber Home Studio</p>
@@ -43,18 +49,22 @@
     </header>
 
     <!-- STEPPER POR ETAPAS -->
-    <div class="grid grid-cols-3 gap-2 bg-tarjeta border border-borde rounded-2xl p-2 text-center text-xs font-bold">
+    <div class="grid grid-cols-4 gap-1.5 bg-tarjeta border border-borde rounded-2xl p-2 text-center text-xs font-bold">
       <button id="step-btn-1" onclick="irEtapa(1)" type="button"
-        class="py-2.5 rounded-xl bg-oro text-black transition cursor-pointer">
+        class="py-2.5 px-1 rounded-xl bg-oro text-black transition cursor-pointer">
         1. Servicios
       </button>
       <button id="step-btn-2" onclick="irEtapa(2)" type="button"
-        class="py-2.5 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer">
-        2. Fecha y Hora
+        class="py-2.5 px-1 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer">
+        2. Barbero
       </button>
       <button id="step-btn-3" onclick="irEtapa(3)" type="button"
-        class="py-2.5 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer">
-        3. Confirmar
+        class="py-2.5 px-1 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer">
+        3. Fecha y Hora
+      </button>
+      <button id="step-btn-4" onclick="irEtapa(4)" type="button"
+        class="py-2.5 px-1 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer">
+        4. Confirmar
       </button>
     </div>
 
@@ -75,25 +85,46 @@
         </div>
 
         <button onclick="irEtapa(2)" type="button"
-          class="w-full py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg">
-          Continuar a Fecha y Hora
+          class="w-full py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg flex items-center justify-between px-5">
+          <span>Continuar a Barbero</span>
+          <span id="btn-precio-etapa-1" class="font-black">$0</span>
         </button>
       </div>
 
-      <!-- ETAPA 2: FECHA Y HORA -->
+      <!-- ETAPA 2: SELECCIÓN DE BARBERO -->
       <div id="etapa-2" class="hidden space-y-4">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <h2 class="text-sm font-extrabold text-white">Elige fecha y bloque horario</h2>
-            <p id="sub-etapa-2" class="text-xs text-zinc-400">Disponibilidad real del sillón · De 1h en 1h</p>
+            <h2 class="text-sm font-extrabold text-white">Elige tu barbero</h2>
+            <p id="sub-etapa-2" class="text-xs text-zinc-400">Selecciona con quién quieres atenderte · 10:00 – 21:00</p>
           </div>
-          <span id="contador-horas" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-oro/15 text-oro border border-oro/30 shrink-0"></span>
+          <span id="contador-barberos" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-oro/15 text-oro border border-oro/30 shrink-0"></span>
         </div>
 
-        <div id="contenedor-selector-barbero" class="hidden">
-          <label for="select-barbero" class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold mb-1.5">Barbero</label>
-          <select id="select-barbero" onchange="cambiarBarbero()"
-            class="w-full bg-oscuro border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition"></select>
+        <div id="lista-barberos" class="space-y-2.5">
+          <p class="text-xs text-zinc-400">Cargando barberos...</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="irEtapa(1)" type="button"
+            class="py-3 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde text-zinc-200 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
+            Atrás
+          </button>
+          <button onclick="irEtapa(3)" type="button"
+            class="py-3 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+            Ver Horarios
+          </button>
+        </div>
+      </div>
+
+      <!-- ETAPA 3: FECHA Y HORA -->
+      <div id="etapa-3" class="hidden space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-white">Elige fecha y bloque horario</h2>
+            <p id="sub-etapa-3" class="text-xs text-zinc-400">Disponibilidad real del sillón · De 1h en 1h</p>
+          </div>
+          <span id="contador-horas" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-oro/15 text-oro border border-oro/30 shrink-0"></span>
         </div>
 
         <div class="bg-oscuro/70 border border-borde rounded-2xl p-3.5 space-y-3">
@@ -130,19 +161,19 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
-          <button onclick="irEtapa(1)" type="button"
+          <button onclick="irEtapa(2)" type="button"
             class="py-3 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde text-zinc-200 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
             Atrás
           </button>
-          <button onclick="irEtapa(3)" type="button"
+          <button onclick="irEtapa(4)" type="button"
             class="py-3 rounded-xl bg-oro hover:bg-amber-400 text-black font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
             Continuar
           </button>
         </div>
       </div>
 
-      <!-- ETAPA 3: DATOS Y CONFIRMACIÓN -->
-      <div id="etapa-3" class="hidden space-y-4">
+      <!-- ETAPA 4: DATOS Y CONFIRMACIÓN -->
+      <div id="etapa-4" class="hidden space-y-4">
         <div>
           <h2 class="text-sm font-extrabold text-white">Completa tus datos y confirma</h2>
           <p class="text-xs text-zinc-400">Revisa los detalles de tu turno antes de agendar</p>
@@ -190,7 +221,7 @@
         </p>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-          <button onclick="irEtapa(2)" type="button"
+          <button onclick="irEtapa(3)" type="button"
             class="py-3.5 rounded-xl bg-oscuro hover:bg-zinc-800 border border-borde text-zinc-200 font-bold text-xs uppercase tracking-wider transition cursor-pointer">
             Atrás
           </button>
@@ -228,6 +259,13 @@
       if (n.includes("barba")) return "🪒";
       if (n.includes("ceja")) return "✂";
       return "💈";
+    }
+
+    function obtenerIniciales(texto) {
+      const palabras = (texto || "B").trim().split(/\s+/);
+      return palabras.length >= 2
+        ? `${palabras[0][0] || ""}${palabras[1][0] || ""}`.toUpperCase()
+        : (texto || "B").slice(0, 2).toUpperCase();
     }
 
     function formatearFechaLegible(isoFecha) {
@@ -292,15 +330,19 @@
       const horEl = document.getElementById("resumen-horario");
       const barbEl = document.getElementById("resumen-barbero");
       const prcEl = document.getElementById("resumen-precio");
+      const btnPrc1 = document.getElementById("btn-precio-etapa-1");
 
       barbEl.textContent = nombreBarbero || "Barbero";
 
       if (servicioSeleccionado) {
+        const precioTexto = `$${Number(servicioSeleccionado.precio_clp).toLocaleString("es-CL")}`;
         srvEl.textContent = `${servicioSeleccionado.nombre} (${servicioSeleccionado.duracion_min} min)`;
-        prcEl.textContent = `$${Number(servicioSeleccionado.precio_clp).toLocaleString("es-CL")}`;
+        prcEl.textContent = precioTexto;
+        if (btnPrc1) btnPrc1.textContent = precioTexto;
       } else {
         srvEl.textContent = "Sin servicio seleccionado";
         prcEl.textContent = "$0";
+        if (btnPrc1) btnPrc1.textContent = "$0";
       }
 
       if (fecha && horaSeleccionada) {
@@ -312,34 +354,96 @@
       }
     }
 
-    function cambiarBarbero() {
-      const sel = document.getElementById("select-barbero");
-      const elegido = barberosDisponibles.find(b => String(b.id) === String(sel.value));
-      if (elegido) {
-        barberoId = elegido.id;
-        nombreBarbero = elegido.nombre || "Barbero";
-        document.getElementById("subtitulo-barbero").textContent = `Barbero: ${nombreBarbero} · 10:00 – 21:00`;
-      }
+    function seleccionarBarbero(barb) {
+      if (!barb) return;
+      barberoId = barb.id;
+      nombreBarbero = barb.nombre || "Barbero";
+      horaSeleccionada = null;
+      document.getElementById("subtitulo-barbero").textContent = `Barbero: ${nombreBarbero} · 10:00 – 21:00`;
+
+      document.querySelectorAll(".barb-card").forEach(card => {
+        const esElegido = String(card.dataset.barberoId) === String(barberoId);
+        card.className = esElegido
+          ? "barb-card w-full flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-oro bg-oro/10 text-left transition cursor-pointer"
+          : "barb-card w-full flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
+        const badge = card.querySelector(".barb-estado");
+        if (badge) {
+          badge.textContent = esElegido ? "Seleccionado" : "Disponible";
+          badge.className = esElegido
+            ? "barb-estado text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-oro text-black shrink-0"
+            : "barb-estado text-[10px] font-bold px-2.5 py-1 rounded-full bg-tarjeta border border-borde text-zinc-300 shrink-0";
+        }
+      });
+
       actualizarResumen();
-      cargarDisponibilidad();
+    }
+
+    function renderListaBarberos() {
+      const cont = document.getElementById("lista-barberos");
+      const contador = document.getElementById("contador-barberos");
+      cont.innerHTML = "";
+
+      if (!barberosDisponibles.length) {
+        contador.textContent = "0";
+        cont.innerHTML = `<p class="text-xs text-zinc-400">No hay barberos disponibles por ahora.</p>`;
+        return;
+      }
+
+      contador.textContent = barberosDisponibles.length === 1
+        ? "1 barbero"
+        : `${barberosDisponibles.length} barberos`;
+
+      barberosDisponibles.forEach((b, idx) => {
+        const nombre = b.nombre || "Barbero";
+        const horario = b.horario || "10:00 – 21:00";
+        const card = document.createElement("button");
+        card.type = "button";
+        card.dataset.barberoId = b.id;
+        card.className = "barb-card w-full flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
+        card.innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-oro/15 border border-oro/40 flex items-center justify-center text-xs font-black text-oro shrink-0">
+              ${obtenerIniciales(nombre)}
+            </div>
+            <div>
+              <p class="font-bold text-sm text-white">${nombre}</p>
+              <p class="text-xs text-zinc-400">Sillón activo · ${horario}</p>
+            </div>
+          </div>
+          <span class="barb-estado text-[10px] font-bold px-2.5 py-1 rounded-full bg-tarjeta border border-borde text-zinc-300 shrink-0">
+            Disponible
+          </span>
+        `;
+        card.onclick = () => seleccionarBarbero(b);
+        cont.appendChild(card);
+
+        if ((!barberoId && idx === 0) || String(b.id) === String(barberoId)) {
+          seleccionarBarbero(b);
+        }
+      });
     }
 
     function irEtapa(num) {
       ocultarMensaje();
 
-      if (num === 2 && !servicioSeleccionado) {
+      if (num >= 2 && !servicioSeleccionado) {
         mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", "error");
         return;
       }
-      if (num === 3) {
+      if (num >= 3 && !barberoId) {
+        mostrarMensaje("msg-cliente", "Selecciona un barbero antes de ver los horarios.", "error");
+        etapaActual = 2;
+        num = 2;
+      }
+      if (num === 4) {
         if (!servicioSeleccionado) {
           mostrarMensaje("msg-cliente", "Primero selecciona un servicio.", "error");
           return;
         }
         if (!horaSeleccionada) {
           mostrarMensaje("msg-cliente", "Selecciona una hora disponible antes de confirmar.", "error");
-          etapaActual = 2;
-          num = 2;
+          etapaActual = 3;
+          num = 3;
         }
       }
 
@@ -347,25 +451,34 @@
       document.getElementById("etapa-1").classList.toggle("hidden", etapaActual !== 1);
       document.getElementById("etapa-2").classList.toggle("hidden", etapaActual !== 2);
       document.getElementById("etapa-3").classList.toggle("hidden", etapaActual !== 3);
+      document.getElementById("etapa-4").classList.toggle("hidden", etapaActual !== 4);
 
-      const activa = "py-2.5 rounded-xl bg-oro text-black transition cursor-pointer";
-      const completada = "py-2.5 rounded-xl bg-oro/15 text-oro border border-oro/40 transition cursor-pointer";
-      const inactiva = "py-2.5 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer";
+      const activa = "py-2.5 px-1 rounded-xl bg-oro text-black transition cursor-pointer";
+      const completada = "py-2.5 px-1 rounded-xl bg-oro/15 text-oro border border-oro/40 transition cursor-pointer";
+      const inactiva = "py-2.5 px-1 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer";
 
       document.getElementById("step-btn-1").className =
         etapaActual === 1 ? activa : servicioSeleccionado ? completada : inactiva;
       document.getElementById("step-btn-2").className =
-        etapaActual === 2 ? activa : horaSeleccionada ? completada : inactiva;
+        etapaActual === 2 ? activa : barberoId ? completada : inactiva;
       document.getElementById("step-btn-3").className =
-        etapaActual === 3 ? activa : inactiva;
+        etapaActual === 3 ? activa : horaSeleccionada ? completada : inactiva;
+      document.getElementById("step-btn-4").className =
+        etapaActual === 4 ? activa : inactiva;
 
       if (etapaActual === 2) {
         document.getElementById("sub-etapa-2").textContent = servicioSeleccionado
-          ? `${servicioSeleccionado.nombre} · Bloques de 1 hora`
-          : "Disponibilidad real del sillón";
-        cargarDisponibilidad();
+          ? `${servicioSeleccionado.nombre} · Elige con quién atenderte`
+          : "Selecciona con quién quieres atenderte · 10:00 – 21:00";
+        renderListaBarberos();
       }
       if (etapaActual === 3) {
+        document.getElementById("sub-etapa-3").textContent = servicioSeleccionado
+          ? `${servicioSeleccionado.nombre} con ${nombreBarbero} · Bloques de 1 hora`
+          : `Disponibilidad con ${nombreBarbero} · De 1h en 1h`;
+        cargarDisponibilidad();
+      }
+      if (etapaActual === 4) {
         actualizarResumen();
       }
     }
@@ -383,34 +496,15 @@
 
       const nombreNegocio = data.negocio.nombre || "Street Legends";
       document.getElementById("titulo-negocio").textContent = nombreNegocio;
-
-      const palabras = nombreNegocio.trim().split(/\s+/);
-      const iniciales = palabras.length >= 2
-        ? `${palabras[0][0] || ""}${palabras[1][0] || ""}`.toUpperCase()
-        : nombreNegocio.slice(0, 2).toUpperCase();
-      document.getElementById("logo-iniciales").textContent = iniciales || "SL";
+      document.getElementById("logo-iniciales").textContent = obtenerIniciales(nombreNegocio) || "SL";
 
       barberosDisponibles = data.barberos || [];
       if (barberosDisponibles.length > 0) {
         barberoId = barberosDisponibles[0].id;
         nombreBarbero = barberosDisponibles[0].nombre || "Randy";
         document.getElementById("subtitulo-barbero").textContent = `Barbero: ${nombreBarbero} · 10:00 – 21:00`;
-
-        const contBarbero = document.getElementById("contenedor-selector-barbero");
-        const selectBarbero = document.getElementById("select-barbero");
-        if (barberosDisponibles.length > 1) {
-          selectBarbero.innerHTML = "";
-          barberosDisponibles.forEach(b => {
-            const opt = document.createElement("option");
-            opt.value = b.id;
-            opt.textContent = b.nombre || "Barbero";
-            selectBarbero.appendChild(opt);
-          });
-          contBarbero.classList.remove("hidden");
-        } else {
-          contBarbero.classList.add("hidden");
-        }
       }
+      renderListaBarberos();
 
       const cont = document.getElementById("lista-servicios");
       cont.innerHTML = "";
