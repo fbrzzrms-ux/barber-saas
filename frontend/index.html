@@ -23,33 +23,43 @@
   <style>
     input[type="date"] {
       color-scheme: dark;
+      -webkit-appearance: none;
+      appearance: none;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
     }
   </style>
 </head>
-<body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black">
+<body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black overflow-x-hidden">
   <div class="max-w-xl mx-auto px-4 py-6 space-y-5">
     <!-- HEADER IDENTIDAD DEL ESTUDIO -->
-    <header class="bg-gradient-to-br from-tarjeta via-tarjeta to-oro/15 border border-oro/25 rounded-3xl p-5 flex items-center justify-between gap-4 shadow-2xl">
-      <div class="flex items-center gap-4">
-        <div class="relative w-12 h-12 rounded-2xl bg-oro/15 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
+    <header class="relative overflow-hidden bg-gradient-to-br from-tarjeta via-[#161410] to-oro/20 border border-oro/30 rounded-3xl p-5 flex items-center justify-between gap-4 shadow-2xl">
+      <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full bg-oro/15 blur-2xl"></div>
+
+      <div class="relative flex items-center gap-4 min-w-0">
+        <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-oro/25 to-oro/5 border border-oro/50 flex items-center justify-center shrink-0 shadow-inner">
           <span id="logo-iniciales" class="text-base font-black tracking-wider text-oro">SL</span>
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-tarjeta absolute -bottom-0.5 -right-0.5"></span>
         </div>
-        <div class="space-y-0.5">
+        <div class="space-y-0.5 min-w-0">
           <p class="text-[10px] uppercase tracking-[0.24em] text-oro font-extrabold">Barber Home Studio</p>
-          <h1 id="titulo-negocio" class="text-xl font-black text-white tracking-tight">Street Legends</h1>
-          <p id="subtitulo-barbero" class="text-xs text-zinc-400">Barbero: Randy · 10:00 – 21:00</p>
+          <h1 id="titulo-negocio" class="text-xl font-black text-white tracking-tight truncate">Street Legends</h1>
+          <p id="subtitulo-barbero" class="text-xs text-zinc-400 truncate">Barbero: Randy · 10:00 – 21:00</p>
         </div>
       </div>
 
-      <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-oro/15 text-oro border border-oro/35 shrink-0">
-        <span class="w-1.5 h-1.5 rounded-full bg-oro"></span>
+      <span class="relative inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-oro/15 text-oro border border-oro/35 shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-oro animate-pulse"></span>
         Bloques 1h
       </span>
     </header>
 
     <!-- STEPPER POR ETAPAS -->
-    <div class="grid grid-cols-4 gap-1.5 bg-tarjeta border border-borde rounded-2xl p-2 text-center text-xs font-bold">
+    <div class="grid grid-cols-4 gap-1.5 bg-tarjeta border border-borde rounded-2xl p-2 text-center text-xs font-bold shadow-lg">
       <button id="step-btn-1" onclick="irEtapa(1)" type="button"
         class="py-2.5 px-1 rounded-xl bg-oro text-black transition cursor-pointer">
         1. Servicios
@@ -69,7 +79,7 @@
     </div>
 
     <!-- CONTENEDOR POR ETAPAS -->
-    <section class="bg-tarjeta border border-borde rounded-3xl p-5 sm:p-6 space-y-5 shadow-xl">
+    <section class="bg-tarjeta border border-borde rounded-3xl p-5 sm:p-6 space-y-5 shadow-2xl overflow-hidden">
       <!-- ETAPA 1: SERVICIOS -->
       <div id="etapa-1" class="space-y-4">
         <div class="flex items-center justify-between gap-2">
@@ -77,7 +87,7 @@
             <h2 class="text-sm font-extrabold text-white">Selecciona el servicio que buscas hoy</h2>
             <p class="text-xs text-zinc-400">Turnos de 1 hora · Precios en CLP</p>
           </div>
-          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-oscuro border border-borde text-oro">60 min</span>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-oscuro border border-borde text-oro shrink-0">60 min</span>
         </div>
 
         <div id="lista-servicios" class="space-y-2.5">
@@ -85,7 +95,7 @@
         </div>
 
         <button onclick="irEtapa(2)" type="button"
-          class="w-full py-3.5 rounded-2xl bg-oro hover:bg-amber-400 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg flex items-center justify-between px-5">
+          class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-oro to-amber-400 hover:brightness-105 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg shadow-oro/15 flex items-center justify-between px-5">
           <span>Continuar a Barbero</span>
           <span id="btn-precio-etapa-1" class="font-black">$0</span>
         </button>
@@ -118,7 +128,7 @@
       </div>
 
       <!-- ETAPA 3: FECHA Y HORA -->
-      <div id="etapa-3" class="hidden space-y-4">
+      <div id="etapa-3" class="hidden space-y-4 min-w-0">
         <div class="flex items-start justify-between gap-2">
           <div>
             <h2 class="text-sm font-extrabold text-white">Elige fecha y bloque horario</h2>
@@ -127,26 +137,28 @@
           <span id="contador-horas" class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-oro/15 text-oro border border-oro/30 shrink-0"></span>
         </div>
 
-        <div class="bg-oscuro/70 border border-borde rounded-2xl p-3.5 space-y-3">
+        <div class="bg-oscuro/80 border border-borde rounded-2xl p-3.5 space-y-3 min-w-0 overflow-hidden">
           <div class="flex items-center justify-between gap-2">
             <label for="fecha-cita" class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Fecha del turno</label>
             <span id="etiqueta-dia-seleccionado" class="text-xs font-bold text-oro"></span>
           </div>
 
-          <input id="fecha-cita" type="date" onchange="cargarDisponibilidad()"
-            class="w-full bg-tarjeta border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white transition" />
+          <div class="w-full min-w-0 overflow-hidden rounded-xl">
+            <input id="fecha-cita" type="date" onchange="cargarDisponibilidad()"
+              class="w-full min-w-0 max-w-full bg-tarjeta border border-borde focus:border-oro focus:outline-none rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white transition" />
+          </div>
 
           <div class="grid grid-cols-3 gap-2">
             <button id="quick-fecha-0" onclick="seleccionarOffsetFecha(0)" type="button"
-              class="quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
+              class="quick-fecha py-2 px-2 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
               Hoy
             </button>
             <button id="quick-fecha-1" onclick="seleccionarOffsetFecha(1)" type="button"
-              class="quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
+              class="quick-fecha py-2 px-2 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
               Mañana
             </button>
             <button id="quick-fecha-2" onclick="seleccionarOffsetFecha(2)" type="button"
-              class="quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
+              class="quick-fecha py-2 px-2 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer">
               Pasado mañana
             </button>
           </div>
@@ -157,7 +169,7 @@
             <label class="block text-xs uppercase tracking-wider text-zinc-400 font-semibold">Horas disponibles</label>
             <span class="text-[11px] text-zinc-500">Toca un bloque para elegirlo</span>
           </div>
-          <div id="lista-horas" class="grid grid-cols-3 sm:grid-cols-4 gap-2 p-3 bg-oscuro/70 rounded-2xl border border-borde min-h-[76px]"></div>
+          <div id="lista-horas" class="grid grid-cols-3 sm:grid-cols-4 gap-2 p-3 bg-oscuro/80 rounded-2xl border border-borde min-h-[76px]"></div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5 pt-1">
@@ -226,7 +238,7 @@
             Atrás
           </button>
           <button id="btn-confirmar-reserva" onclick="agendarCita()" type="button"
-            class="sm:col-span-2 py-3.5 rounded-2xl bg-oro hover:bg-amber-400 disabled:opacity-60 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg">
+            class="sm:col-span-2 py-3.5 rounded-2xl bg-gradient-to-r from-oro to-amber-400 hover:brightness-105 disabled:opacity-60 text-black font-extrabold text-sm uppercase tracking-wider transition cursor-pointer shadow-lg">
             Confirmar Reserva
           </button>
         </div>
@@ -296,8 +308,8 @@
         if (!btn) return;
         const activa = fechaConOffset(offset) === fechaActual;
         btn.className = activa
-          ? "quick-fecha py-2 px-2.5 rounded-xl text-xs font-extrabold border border-oro bg-oro text-black transition cursor-pointer"
-          : "quick-fecha py-2 px-2.5 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer";
+          ? "quick-fecha py-2 px-2 rounded-xl text-xs font-extrabold border border-oro bg-oro text-black shadow transition cursor-pointer"
+          : "quick-fecha py-2 px-2 rounded-xl text-xs font-bold border border-borde bg-tarjeta hover:border-oro/60 text-zinc-300 transition cursor-pointer";
       });
     }
 
@@ -364,7 +376,7 @@
       document.querySelectorAll(".barb-card").forEach(card => {
         const esElegido = String(card.dataset.barberoId) === String(barberoId);
         card.className = esElegido
-          ? "barb-card w-full flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-oro bg-oro/10 text-left transition cursor-pointer"
+          ? "barb-card w-full flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-oro bg-gradient-to-r from-oro/15 to-oro/5 text-left transition cursor-pointer shadow"
           : "barb-card w-full flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
         const badge = card.querySelector(".barb-estado");
         if (badge) {
@@ -401,13 +413,13 @@
         card.dataset.barberoId = b.id;
         card.className = "barb-card w-full flex items-center justify-between gap-3.5 p-4 rounded-2xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
         card.innerHTML = `
-          <div class="flex items-center gap-3.5">
+          <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-11 h-11 rounded-2xl bg-oro/15 border border-oro/40 flex items-center justify-center text-xs font-black text-oro shrink-0">
               ${obtenerIniciales(nombre)}
             </div>
-            <div>
-              <p class="font-bold text-sm text-white">${nombre}</p>
-              <p class="text-xs text-zinc-400">Sillón activo · ${horario}</p>
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-white truncate">${nombre}</p>
+              <p class="text-xs text-zinc-400 truncate">Sillón activo · ${horario}</p>
             </div>
           </div>
           <span class="barb-estado text-[10px] font-bold px-2.5 py-1 rounded-full bg-tarjeta border border-borde text-zinc-300 shrink-0">
@@ -453,7 +465,7 @@
       document.getElementById("etapa-3").classList.toggle("hidden", etapaActual !== 3);
       document.getElementById("etapa-4").classList.toggle("hidden", etapaActual !== 4);
 
-      const activa = "py-2.5 px-1 rounded-xl bg-oro text-black transition cursor-pointer";
+      const activa = "py-2.5 px-1 rounded-xl bg-oro text-black transition cursor-pointer shadow";
       const completada = "py-2.5 px-1 rounded-xl bg-oro/15 text-oro border border-oro/40 transition cursor-pointer";
       const inactiva = "py-2.5 px-1 rounded-xl bg-oscuro text-zinc-400 border border-borde transition cursor-pointer";
 
@@ -514,12 +526,12 @@
         btn.type = "button";
         btn.className = "srv-btn w-full flex items-center justify-between gap-3 p-4 rounded-2xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
         btn.innerHTML = `
-          <div class="flex items-center gap-3.5">
+          <div class="flex items-center gap-3.5 min-w-0">
             <span class="w-11 h-11 rounded-xl bg-tarjeta border border-borde flex items-center justify-center text-base shrink-0">
               ${icono}
             </span>
-            <div>
-              <p class="font-bold text-sm text-white">${srv.nombre}</p>
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-white truncate">${srv.nombre}</p>
               <p class="text-xs text-zinc-400">60 min · Turno estándar</p>
             </div>
           </div>
@@ -528,8 +540,10 @@
         btn.onclick = () => {
           servicioSeleccionado = srv;
           horaSeleccionada = null;
-          document.querySelectorAll(".srv-btn").forEach(b => b.classList.remove("border-oro", "bg-oro/10"));
-          btn.classList.add("border-oro", "bg-oro/10");
+          document.querySelectorAll(".srv-btn").forEach(b => {
+            b.className = "srv-btn w-full flex items-center justify-between gap-3 p-4 rounded-2xl border border-borde bg-oscuro hover:border-zinc-600 text-left transition cursor-pointer";
+          });
+          btn.className = "srv-btn w-full flex items-center justify-between gap-3 p-4 rounded-2xl border border-oro bg-gradient-to-r from-oro/15 to-oro/5 text-left transition cursor-pointer shadow";
           actualizarResumen();
         };
         cont.appendChild(btn);
