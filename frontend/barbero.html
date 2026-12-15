@@ -33,8 +33,10 @@
 <body class="bg-oscuro text-zinc-100 min-h-screen antialiased selection:bg-oro selection:text-black overflow-x-hidden">
   <div class="max-w-3xl mx-auto px-3.5 sm:px-5 py-4 sm:py-6 space-y-4">
     <!-- CABECERA COMPACTA -->
-    <header class="bg-gradient-to-br from-tarjeta via-[#161410] to-oro/15 border border-oro/25 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-xl">
-      <div class="flex items-center gap-3 min-w-0">
+    <header class="relative overflow-hidden bg-gradient-to-br from-tarjeta via-[#161410] to-oro/15 border border-oro/25 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-xl">
+      <div class="pointer-events-none absolute -right-8 -top-8 w-28 h-28 rounded-full bg-oro/10 blur-2xl"></div>
+
+      <div class="relative flex items-center gap-3 min-w-0">
         <div class="relative w-11 h-11 rounded-xl bg-oro/15 border border-oro/45 flex items-center justify-center shrink-0">
           <span id="logo-iniciales-barbero" class="text-sm font-black tracking-wider text-oro">SL</span>
           <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-tarjeta absolute -bottom-0.5 -right-0.5"></span>
@@ -43,7 +45,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="titulo-saludo-barbero" class="text-lg sm:text-xl font-black text-white tracking-tight truncate">Hola, Barbero</h1>
             <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700/70 shrink-0">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
               Agenda en vivo
             </span>
           </div>
@@ -53,24 +55,31 @@
         </div>
       </div>
 
-      <button id="btn-campana-alertas" onclick="toggleAlertasPanel()" type="button" aria-label="Centro de alertas"
-        class="relative w-11 h-11 rounded-xl bg-oscuro hover:bg-zinc-900 border border-borde hover:border-oro/60 flex items-center justify-center text-oro transition cursor-pointer shrink-0">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0m6 0H9" />
-        </svg>
-        <span id="badge-alertas"
-          class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-oro text-black text-[10px] font-black flex items-center justify-center shadow">
-          0
-        </span>
-      </button>
+      <div class="relative flex items-center gap-2 shrink-0">
+        <button onclick="refrescarTodo()" type="button" title="Actualizar ahora" aria-label="Actualizar ahora"
+          class="w-10 h-10 rounded-xl bg-oscuro hover:bg-zinc-900 border border-borde hover:border-oro/50 flex items-center justify-center text-zinc-300 hover:text-oro transition cursor-pointer">
+          <span id="icono-refrescar" class="text-sm font-bold">↻</span>
+        </button>
+
+        <button id="btn-campana-alertas" onclick="toggleAlertasPanel()" type="button" aria-label="Centro de alertas"
+          class="relative w-11 h-11 rounded-xl bg-oscuro hover:bg-zinc-900 border border-borde hover:border-oro/60 flex items-center justify-center text-oro transition cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2a2 2 0 01-.6 1.4L4 17h5m6 0a3 3 0 11-6 0m6 0H9" />
+          </svg>
+          <span id="badge-alertas"
+            class="hidden absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-oro text-black text-[10px] font-black flex items-center justify-center shadow">
+            0
+          </span>
+        </button>
+      </div>
     </header>
 
-    <!-- CENTRO DE ALERTAS -->
+    <!-- CENTRO DE ALERTAS CON TARJETAS VIVAS -->
     <section id="panel-alertas" class="hidden bg-tarjeta border border-oro/35 rounded-2xl p-4 space-y-3 shadow-xl">
       <div class="flex items-center justify-between gap-2 border-b border-borde pb-2.5">
         <div>
           <h2 id="titulo-alertas-barbero" class="text-xs font-extrabold uppercase tracking-wider text-oro">Alertas para Barbero</h2>
-          <p class="text-[11px] text-zinc-400">Avisos dirigidos al barbero</p>
+          <p class="text-[11px] text-zinc-400">Avisos dirigidos al barbero · Reservas, recordatorios y repaso</p>
         </div>
         <div class="flex items-center gap-2">
           <button onclick="marcarAlertasLeidas()" type="button"
@@ -83,7 +92,7 @@
           </button>
         </div>
       </div>
-      <div id="lista-alertas" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+      <div id="lista-alertas" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
         <p class="text-xs text-zinc-400">Sin notificaciones recientes.</p>
       </div>
     </section>
@@ -152,6 +161,18 @@
         <span class="text-zinc-500 text-sm shrink-0">›</span>
       </button>
     </section>
+
+    <!-- PLUS: BANNER PRÓXIMO TURNO -->
+    <div id="banner-proximo-turno" class="bg-gradient-to-r from-oro/15 via-tarjeta to-tarjeta border border-oro/35 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-oro/20 border border-oro/40 flex items-center justify-center text-oro text-sm font-black shrink-0">💈</span>
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-wider text-oro font-extrabold">Próximo en sillón</p>
+          <p id="texto-proximo-turno" class="text-xs sm:text-sm font-bold text-white truncate">Sin citas pendientes en esta fecha</p>
+        </div>
+      </div>
+      <span id="badge-proximo-turno" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-oscuro border border-borde text-zinc-300 shrink-0">--:--</span>
+    </div>
 
     <!-- AGENDA DEL DÍA -->
     <section class="bg-tarjeta border border-borde rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xl">
@@ -306,6 +327,77 @@
       cargarAlertas();
     }
 
+    function formatearMetaAlerta(n) {
+      const evento = (n.evento || "aviso").toLowerCase();
+      const rawMsg = n.mensaje || "";
+
+      let canal = "Sistema";
+      let canalClass = "bg-zinc-800 text-zinc-300 border-zinc-700";
+      if (rawMsg.includes("[WhatsApp]")) {
+        canal = "WhatsApp";
+        canalClass = "bg-emerald-950/90 text-emerald-300 border-emerald-700/70";
+      } else if (rawMsg.includes("[IG Bot]") || rawMsg.includes("instagram")) {
+        canal = "Instagram IA";
+        canalClass = "bg-fuchsia-950/80 text-fuchsia-300 border-fuchsia-700/70";
+      } else if (rawMsg.includes("(web)")) {
+        canal = "Web";
+        canalClass = "bg-sky-950/80 text-sky-300 border-sky-700/70";
+      }
+
+      const textoLimpio = rawMsg
+        .replace(/^\[(WhatsApp|IG Bot|Sistema)\]\s*/i, "")
+        .trim();
+
+      const mapaEventos = {
+        nueva_reserva: {
+          titulo: "Nueva reserva agendada",
+          icono: "💈",
+          borde: "border-oro/45 bg-gradient-to-r from-oro/15 to-tarjeta"
+        },
+        reserva_urgente: {
+          titulo: "Turno próximo · Urgente",
+          icono: "⚡",
+          borde: "border-amber-500/60 bg-gradient-to-r from-amber-500/15 to-tarjeta"
+        },
+        recordatorio_1h: {
+          titulo: "Recordatorio en 1 hora",
+          icono: "⏰",
+          borde: "border-sky-500/40 bg-gradient-to-r from-sky-950/40 to-tarjeta"
+        },
+        cancelacion: {
+          titulo: "Cita cancelada · Bloque libre",
+          icono: "🗓️",
+          borde: "border-rose-500/45 bg-gradient-to-r from-rose-950/40 to-tarjeta"
+        },
+        retencion_7d: {
+          titulo: "Repaso semanal (7 días)",
+          icono: "✨",
+          borde: "border-purple-500/40 bg-gradient-to-r from-purple-950/35 to-tarjeta"
+        }
+      };
+
+      const cfg = mapaEventos[evento] || {
+        titulo: evento.replace(/_/g, " "),
+        icono: "🔔",
+        borde: "border-borde bg-oscuro"
+      };
+
+      let horaRelativa = "";
+      if (n.creado_en) {
+        const dt = new Date(n.creado_en);
+        if (!Number.isNaN(dt.getTime())) {
+          horaRelativa = dt.toLocaleTimeString("es-CL", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+            timeZone: "America/Santiago"
+          });
+        }
+      }
+
+      return { cfg, canal, canalClass, textoLimpio, horaRelativa };
+    }
+
     async function cargarAlertas() {
       try {
         const res = await fetch(`${API_URL}/notificaciones?slug=${SLUG}&rol=barbero`);
@@ -333,21 +425,39 @@
         }
 
         if (lista.length === 0) {
-          cont.innerHTML = `<p class="text-xs text-zinc-400">Sin avisos recientes para ${nombreBarberoActivo}.</p>`;
+          cont.innerHTML = `<p class="text-xs text-zinc-400 py-2">Sin avisos recientes para ${nombreBarberoActivo}.</p>`;
           return;
         }
 
         cont.innerHTML = lista.slice(0, 12).map((n, i) => {
           const esNueva = i < noLeidas;
-          const evento = n.evento || "aviso";
-          const estado = n.estado || "enviada";
+          const { cfg, canal, canalClass, textoLimpio, horaRelativa } = formatearMetaAlerta(n);
+          const estadoOk = (n.estado || "").toLowerCase() === "enviada";
+
           return `
-            <div data-notif-id="${n.id}" class="p-3 rounded-xl border ${esNueva ? "bg-oro/10 border-oro/40" : "bg-oscuro border-borde"} space-y-1">
-              <div class="flex items-center justify-between gap-2 text-[11px]">
-                <span class="font-extrabold text-oro">[${evento}]${esNueva ? " · NUEVA" : ""}</span>
-                <span class="text-zinc-400">${estado}</span>
+            <div data-notif-id="${n.id}" class="p-3.5 rounded-2xl border ${esNueva ? cfg.borde : "bg-oscuro/80 border-borde"} transition space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-xl bg-oscuro border border-borde flex items-center justify-center text-sm shrink-0">${cfg.icono}</span>
+                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <span class="text-xs font-extrabold text-white truncate">${cfg.titulo}</span>
+                    ${esNueva ? `<span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-oro text-black">Nueva</span>` : ""}
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${canalClass}">${canal}</span>
+                  ${horaRelativa ? `<span class="text-[10px] font-mono text-zinc-500">${horaRelativa}</span>` : ""}
+                </div>
               </div>
-              <p class="text-xs text-zinc-200 leading-relaxed">${n.mensaje || ""}</p>
+
+              <p class="text-xs text-zinc-200 leading-relaxed pl-9">${textoLimpio}</p>
+
+              <div class="flex items-center justify-end pl-9">
+                <span class="inline-flex items-center gap-1 text-[10px] font-semibold ${estadoOk ? "text-emerald-400" : "text-amber-300"}">
+                  <span class="w-1.5 h-1.5 rounded-full ${estadoOk ? "bg-emerald-400" : "bg-amber-300"}"></span>
+                  ${estadoOk ? "Notificado" : "Programado"}
+                </span>
+              </div>
             </div>
           `;
         }).join("");
@@ -400,6 +510,21 @@
 
       await cargarAgenda();
       await cargarAlertas();
+
+      setInterval(() => {
+        cargarAgenda();
+        cargarAlertas();
+      }, 45000);
+    }
+
+    async function refrescarTodo() {
+      const icon = document.getElementById("icono-refrescar");
+      if (icon) icon.classList.add("animate-spin");
+      try {
+        await Promise.all([cargarAgenda(), cargarAlertas()]);
+      } finally {
+        if (icon) setTimeout(() => icon.classList.remove("animate-spin"), 350);
+      }
     }
 
     function cambiarBarberoPanel() {
@@ -421,6 +546,28 @@
       });
     }
 
+    function actualizarProximoTurno(citasActivas) {
+      const textoEl = document.getElementById("texto-proximo-turno");
+      const badgeEl = document.getElementById("badge-proximo-turno");
+      const pendientes = citasActivas
+        .filter(c => c.estado !== "completada")
+        .sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+
+      if (pendientes.length > 0) {
+        const next = pendientes[0];
+        const hora = horaLocalDesdeIso(next.inicio);
+        textoEl.textContent = `${next.cliente_nombre} · ${next.servicio_nombre || "Servicio"}`;
+        badgeEl.textContent = hora;
+        badgeEl.className = "text-[11px] font-mono font-black px-2.5 py-1 rounded-lg bg-oro text-black shrink-0";
+      } else {
+        textoEl.textContent = citasActivas.length > 0
+          ? "Todas las citas de esta fecha están completadas"
+          : "Sin citas pendientes en esta fecha";
+        badgeEl.textContent = "--:--";
+        badgeEl.className = "text-[11px] font-mono font-bold px-2.5 py-1 rounded-lg bg-oscuro border border-borde text-zinc-400 shrink-0";
+      }
+    }
+
     function pintarAgenda(snapshot) {
       const { fecha, citas, bloqueos, horasLibres } = snapshot;
       const lista = document.getElementById("lista-agenda");
@@ -437,6 +584,7 @@
       document.getElementById("metric-cobrado").textContent = `Cobrado: $${cobrado.toLocaleString("es-CL")}`;
       document.getElementById("metric-ia").textContent = String(cerradosIA);
       document.getElementById("subtitulo-bloques").textContent = `${horasLibres.length} bloques disponibles (1h)`;
+      actualizarProximoTurno(citasActivas);
 
       const slots = ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
       const filas = [];
@@ -557,7 +705,7 @@
         body: JSON.stringify({ trajo_amigo: trajoAmigo })
       });
       const data = await res.json();
-      const pts = data.fidelidad ? ` Puntos actuales: ${data.fidelidad.puntos_actuales}/${data.fidelidad.meta_corte_gratis}` : "";
+      const pts = data.fidelidad ? ` · Puntos actuales: ${data.fidelidad.puntos_actuales}/${data.fidelidad.meta_corte_gratis}` : "";
       mostrarMensajePanel(`Corte completado.${pts}`, "ok");
       await cargarAgenda();
     }
