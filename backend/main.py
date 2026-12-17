@@ -10,6 +10,8 @@ from supabase import create_client, Client
 
 load_dotenv()
 
+from bot_instagram import router as instagram_bot_router
+
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
@@ -31,6 +33,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(instagram_bot_router)
 
 ZONA_CHILE = ZoneInfo("America/Santiago")
 HORA_APERTURA = time(10, 0)
@@ -248,7 +252,7 @@ def _registrar_notificacion(
     cita_id: Optional[str],
     destinatario_rol: Literal["barbero", "cliente"],
     destinatario_contacto: Optional[str],
-    evento: Literal["nueva_reserva", "reserva_urgente", "recordatorio_1h", "cancelacion", "fade_14_dias"],
+    evento: Literal["nueva_reserva", "reserva_urgente", "recordatorio_1h", "cancelacion", "fade_14_dias", "retencion_7d"],
     mensaje: str,
     programada_para: Optional[datetime] = None,
     estado: Literal["pendiente", "enviada"] = "pendiente",
@@ -483,7 +487,6 @@ def crear_bloqueo(payload: CrearBloqueoRequest):
 
 @app.post("/bloqueos/dia-completo")
 def bloquear_resto_dia(payload: BloquearDiaRequest):
-    # Bloquea todos los horarios libres del día respetando únicamente las citas ya agendadas.
     negocio = _obtener_negocio_por_slug(payload.negocio_slug)
     negocio_id = negocio["id"]
     _obtener_barbero_negocio(negocio_id, payload.barbero_id)
@@ -907,39 +910,28 @@ def listar_retencion_pendientes(slug: str = Query(...)):
             "mensaje_sugerido": mensaje_sugerido
         })
 
-    return {
-        "negocio": negocio["nombre"],
-        "dias_configurados": dias_fade,
-        "total_pendientes": len(pendientes),
-        "clientes": pendientes
-    }
+    return {"dias_recordatorio_fade": dias_fade, "pendientes": pendientes}
 
 
 @app.post("/retencion/procesar")
-def procesar_avisos_retencion(slug: str = Query(...)):
-    datos = listar_retencion_pendientes(slug=slug)
+def procesar_retencion(slug: str = Query(...)):
     negocio = _obtener_negocio_por_slug(slug)
-    generadas = []
+    data = listar_retencion_pendientes(slug)
+    pendientes = data.get("pendientes", [])
 
-    for cli in datos["clientes"]:
-        notif = _registrar_notificacion(
+    enviados = 0
+    for item in pendientes:
+        _registrar_notificacion(
             negocio_id=negocio["id"],
             cita_id=None,
-            destinatario_rol="cliente",
-            destinatario_contacto=cli.get("telefono") or cli["nombre"],
-            evento="fade_14_dias",
-            mensaje=cli["mensaje_sugerido"],
+            destinatario_rol="barbero",
+            destinatario_contacto=negocio.get("telefono"),
+            evento="retencion_7d",
+            mensaje=item["mensaje_sugerido"],
             estado="enviada",
-            canal_destino="instagram_bot"
+            canal_destino="whatsapp_barbero"
         )
-        supabase.table("clientes").update({
-            "recordatorio_fade_enviado": True
-        }).eq("id", cli["cliente_id"]).execute()
+        supabase.table("clientes").update({"recordatorio_fade_enviado": True}).eq("id", item["cliente_id"]).execute()
+        enviados += 1
 
-        generadas.append(notif)
-
-    return {
-        "mensaje": "Avisos semanales de repaso procesados",
-        "enviados": len(generadas),
-        "notificaciones": generadas
-    }
+    return {"enviados": enviados}
