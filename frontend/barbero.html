@@ -162,7 +162,7 @@
       </button>
     </section>
 
-    <!-- PLUS: BANNER PRÓXIMO TURNO -->
+    <!-- BANNER PRÓXIMO TURNO -->
     <div id="banner-proximo-turno" class="bg-gradient-to-r from-oro/15 via-tarjeta to-tarjeta border border-oro/35 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <span class="w-9 h-9 rounded-xl bg-oro/20 border border-oro/40 flex items-center justify-center text-oro text-sm font-black shrink-0">💈</span>
@@ -250,6 +250,18 @@
     let filtroAgendaActual = "todos";
     let ultimoRenderAgenda = null;
     let alertasVistasHastaId = localStorage.getItem("barber_alertas_vistas_id") || null;
+
+    function linkWhatsAppCita(cita, slot) {
+      const tel = (cita.cliente_contacto || "").replace(/[^\d]/g, "");
+      if (tel.length < 8) return "";
+      const telFinal = tel.startsWith("56") ? tel : `56${tel}`;
+      const texto = encodeURIComponent(
+        `Hola ${cita.cliente_nombre}! Te escribo de ${nombreNegocioActivo} por tu hora a las ${slot} hrs (${cita.servicio_nombre || "corte"}). ¿Me confirmas que llegas?`
+      );
+      return `<a href="https://wa.me/${telFinal}?text=${texto}" target="_blank" rel="noopener"
+        title="Escribir por WhatsApp"
+        class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/70 transition shrink-0">💬</a>`;
+    }
 
     function mostrarMensajePanel(texto, tipo = "ok") {
       const el = document.getElementById("msg-panel");
@@ -638,6 +650,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+              ${linkWhatsAppCita(cita, item.slot)}
               ${
                 esCompletada
                   ? `<span class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-700">✓ Cobrado</span>`
